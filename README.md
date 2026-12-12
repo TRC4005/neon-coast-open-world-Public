@@ -1,8 +1,8 @@
 # Neon Coast – Open World
 
 Ein originales, spielbares 3D-Browser-Spiel: Erkunde eine riesige
-Küstenwelt bei Sonnenuntergang – mit kompletter Story, 14 Gebieten,
-49 Autos, Inseln, Flughafen, Rennstrecke und leuchtenden Checkpoints.
+Küstenwelt bei Sonnenuntergang – mit kompletter Story, 17 Gebieten,
+55 Autos, Inseln, Flughafen, Rennstrecke und leuchtenden Checkpoints.
 
 > **Wichtig:** Dies ist ein originales Fan-/Lernprojekt. Es ist **nicht GTA**
 > und **nicht Cyberpunk**, enthält keine Inhalte, Figuren, Logos, Karten
@@ -10,12 +10,41 @@ Küstenwelt bei Sonnenuntergang – mit kompletter Story, 14 Gebieten,
 > Games oder CD Projekt Red**. Alle Orte, Figuren, Autos und die Geschichte
 > sind erfunden.
 
-## Version 6 · Neue Grafik & Sounds ✨
+## Version 7 · Bugfixes & Details 🛠️
 
-Auf dem Startbildschirm steht **„Version 6 · Neue Grafik & Sounds“** –
+Auf dem Startbildschirm steht **„Version 7 · Bugfixes & Details“** –
 daran erkennst du, dass du die neue Version hast (und keine alte aus dem
 Browser-Cache). Der große **⚙️ Einstellungen-Button oben rechts** ist auf
 dem Startbildschirm und im Spiel immer sichtbar und anklickbar.
+
+Neu in Version 7:
+
+- **Keine unsichtbaren Hindernisse mehr:** Inaktive/ausgeblendete
+  NPC-Autos hatten vorher noch eine Kollision und standen unsichtbar
+  auf der Straße – das ist gefixt. Autos erscheinen und verschwinden
+  nur noch weit weg von dir, nie direkt vor dir auf der Fahrspur
+- **Keine Palmen auf Straßen:** Bäume, Palmen, Laternen und Deko
+  werden jetzt automatisch neben die Fahrbahn gesetzt; geparkte Autos
+  stehen vollständig am Straßenrand. Straßen flackern nicht mehr
+  (kein Z-Fighting)
+- **Keine Flut mehr:** Die Meer-Wellen waren zu hoch und kamen
+  zeitweise über die ganze Karte. Das Wasser bleibt jetzt immer
+  unter dem Landniveau – nur im Meer und in Seen
+- **Detailliertere Autos:** Türlinien und -griffe, Grill-Lamellen,
+  Kennzeichen, Scheinwerfer-Innenleben, Reifenprofil und
+  Speichen-Felgen, Kofferraum-Stufe, Dachbox
+- **Detailliertere Straßen:** Zebrastreifen, Abbiegepfeile,
+  Leitpfosten mit Reflektoren, Ampeln, Laternen mit Lichtkegel,
+  Kanaldeckel, Flicken und Risse im Asphalt
+- **Detailliertere Personen:** Gesicht mit Augen und Mund,
+  Muster-Shirts, Jeans, Gürtel, Rucksäcke, Ellbogen- und
+  Knie-Gelenke mit flüssigerer Geh-Animation
+- **Größere Map:** ca. **1380 × 1120 Meter** mit drei neuen
+  Gebieten – 🌲 **Waldtal** (Dorf, Waldsee, Aussichtsturm),
+  🧭 **Nordküste** und 🌇 **Südküste** – plus Außenring-Highway,
+  neuen Checkpoints und **55 fahrbaren Autos**
+
+## Version 6 · Neue Grafik & Sounds ✨
 
 Neu in Version 6:
 
@@ -91,11 +120,11 @@ immer sichtbar) oder den ⚙️-Touch-Button am Handy.
 Alle Einstellungen werden gespeichert und beim nächsten Start geladen.
 **Esc** schließt immer zuerst das oberste Menü.
 
-### 🌍 Die Welt (14 Gebiete)
+### 🌍 Die Welt (17 Gebiete)
 
 Die Welt ist noch einmal deutlich gewachsen: Die Spielwelt ist jetzt
-ca. **1200 × 940 Meter** groß (vorher 445 × 395 m), mit einem
-Highway-Ring und drei befahrbaren Dammstraßen über das Meer.
+ca. **1380 × 1120 Meter** groß (vorher 1200 × 940 m), mit einem
+Außenring-Highway und drei befahrbaren Dammstraßen über das Meer.
 
 | Gebiet | Was dich dort erwartet |
 |---|---|
@@ -113,6 +142,9 @@ Highway-Ring und drei befahrbaren Dammstraßen über das Meer.
 | 🏔️ **Bergdorf** | Berge mit Schneekappen, Hütten, Bergsee |
 | 🏎️ **Rennstrecke** | Ovalkurs mit Tribüne und Startbogen |
 | 🌾 **Goldene Felder** | Felder, Scheunen, Windmühlen, Heuballen |
+| 🌲 **Waldtal** | Dorf, dichter Wald, Waldsee, Aussichtsturm |
+| 🧭 **Nordküste** | Küstenstraße, Palmen, Wiesen |
+| 🌇 **Südküste** | Küstenstraße, Palmen, Sonnenuntergang |
 
 > Ehrlich gesagt: Eine wörtlich **40-mal größere** Karte mit
 > AAA-Grafik wie bei großen Konsolenspielen würde in einer einzigen
@@ -123,13 +155,13 @@ Highway-Ring und drei befahrbaren Dammstraßen über das Meer.
 
 ### 🚗 Autos und Verkehr
 
-- **49 fahrbare Autos** in der ganzen Welt – Sportwagen, Kleinwagen,
+- **55 fahrbare Autos** in der ganzen Welt – Sportwagen, Kleinwagen,
   Taxis, Pickups, Cabrios, SUVs, Limousinen, Vans und Limousinen mit
   eigenen Namen, Farben und Fahreigenschaften
 - Mit **E** steigst du ins nächste Auto ein, der Name steht im HUD
-- **Bis zu 49 NPC-Autos** fahren auf dem Straßennetz (auch über
+- **Bis zu 54 NPC-Autos** fahren auf dem Straßennetz (auch über
   Brücken und Dammstraßen) – wie viele, stellst du mit der
-  Verkehrsdichte ein (Standard: 37)
+  Verkehrsdichte ein (Standard: 41)
 - Fußgänger in vielen Gebieten, sie springen zur Seite
 
 ### 🔊 Sound und Grafik

@@ -150,17 +150,19 @@
   <div class="panel">
     <h1>NEON COAST</h1>
     <h2>Open World</h2>
-    <div id="versionLabel">Version 6 · Neue Grafik &amp; Sounds</div>
+    <div id="versionLabel">Version 7 · Bugfixes &amp; Details</div>
     <p>Willkommen in Neon Coast – jetzt als <b>Mega-Open-World mit Story</b>!
        Erkunde eine riesige Küstenwelt mit Downtown, Strand, Hafen, Vorstadt,
        Park, Hügeln, Flughafen, Industriegebiet, Rennstrecke, Feldern,
-       Bergdorf, Koralleninsel, Sonneninsel und Palmen-Keys. <b>49 Autos</b>
+       Bergdorf, Waldtal, Nord- und Südküste, Koralleninsel, Sonneninsel
+       und Palmen-Keys. <b>55 Autos</b>
        stehen bereit. Spiele die <b>Story „Das Festival der Lichter“</b> mit
        Kapiteln und Ende oder fahre frei zu Checkpoints. Mit <b>M</b> öffnest du
        Karte und Missionen. Der große <b>⚙️ Einstellungen-Button oben rechts</b>
        ist immer sichtbar – dort stellst du Ton, Grafik und Steuerung ein.
-       Neu: <b>Schritte, Motor, Tür, Anlasser, Hupe, Bremsen, Crash, Wind,
-       Wellen und Vögel</b> als Sounds.</p>
+       Neu in Version 7: <b>keine unsichtbaren Hindernisse mehr</b>, keine
+       Palmen auf Straßen, detailliertere Autos, Straßen und Personen
+       und eine noch größere Karte.</p>
     <div class="controls">
       <div><b>W A S D</b> Laufen / Fahren</div>
       <div><b>Maus ziehen</b> Kamera drehen</div>
@@ -295,10 +297,11 @@
      ============================================================ */
 
   // Weltgrenzen: riesiges Festland, Meer, Koralleninsel, Sonneninsel + Palmen-Keys.
-  // Gesamtfläche ca. 1200 x 940 m (vorher 445 x 395 m). Eine echte 40-fache
-  // Vergrößerung wäre im Browser nicht flüssig spielbar – das hier ist das
-  // Maximum mit Culling + Qualitätsstufen, das noch auf Laptop/Handy läuft.
-  var BOUNDS = { minX: -540, maxX: 660, minZ: -470, maxZ: 470 };
+  // Version 7: ca. 1380 x 1120 m (vorher 1200 x 940 m) mit Waldtal im Westen
+  // und Nord-/Südküste. Eine echte 40-fache Vergrößerung wäre im Browser
+  // nicht flüssig spielbar – das hier ist das Maximum mit Culling +
+  // Qualitätsstufen, das noch auf Laptop/Handy läuft.
+  var BOUNDS = { minX: -720, maxX: 660, minZ: -560, maxZ: 560 };
   var ISLAND = { x: 192, z: -15, rx: 57, rz: 54 };
   var ISLAND2 = { x: 435, z: -265, rx: 138, rz: 98 };
   var KEYS = [
@@ -388,6 +391,20 @@
   road(365, -320, 505, -320, 10); road(365, -200, 505, -200, 10);
   road(435, -350, 435, -185, 10); road(330, -265, 545, -265, 10);
   road(330, 195, 390, 195, 9); road(420, 262, 520, 262, 9); road(465, 215, 465, 310, 9);
+  /* ---- Version 7: Außenring, Waldtal, Nord- und Südküste ---- */
+  road(88, -500, 88, -440, 12, "highway"); road(88, 440, 88, 500, 12, "highway");
+  road(-120, -500, -120, -440, 12, "highway"); road(-120, 440, -120, 500, 12, "highway");
+  road(-460, -500, -460, -400, 13, "highway"); road(-460, 400, -460, 500, 13, "highway");
+  road(-620, -400, -460, -400, 13, "highway"); road(-620, 400, -460, 400, 13, "highway");
+  road(-620, -500, -620, 500, 13, "highway");            // Äußerer West-Ring
+  road(-620, -500, 88, -500, 13, "highway");             // Nordküsten-Highway
+  road(-620, 500, 88, 500, 13, "highway");               // Südküsten-Highway
+  road(-620, -15, -500, -15, 13, "highway");             // West-Highway ins Waldtal
+  road(-300, -500, -300, -400, 11, "highway"); road(-300, 400, -300, 500, 11, "highway");
+  road(-460, -470, 88, -470, 10); road(-460, 470, 88, 470, 10);   // Küstenstraßen Nord/Süd
+  // Waldtal-Dorf: Hauptstraße + zwei Querstraßen
+  road(-560, -160, -560, 160, 9);
+  road(-620, -80, -460, -80, 9); road(-620, 80, -460, 80, 9);
 
   var DISTRICTS = [
     { name: "Koralleninsel", icon: "🏝️", x: 192, z: -15 },
@@ -403,9 +420,15 @@
     { name: "Industrie Nord", icon: "🏭", x: -20, z: -335 },
     { name: "Bergdorf", icon: "🏔️", x: -425, z: -40 },
     { name: "Rennstrecke", icon: "🏎️", x: -340, z: 315 },
-    { name: "Goldene Felder", icon: "🌾", x: -30, z: 335 }
+    { name: "Goldene Felder", icon: "🌾", x: -30, z: 335 },
+    { name: "Waldtal", icon: "🌲", x: -560, z: 0 },
+    { name: "Nordküste", icon: "🧭", x: -185, z: -472 },
+    { name: "Südküste", icon: "🌇", x: -185, z: 472 }
   ];
   function districtAt(x, z) {
+    if (x < -500) return DISTRICTS[14];                    // Waldtal (V7)
+    if (z < -440 && x <= 117) return DISTRICTS[15];        // Nordküste (V7)
+    if (z > 440 && x <= 117) return DISTRICTS[16];         // Südküste (V7)
     var ix = (x - ISLAND.x) / ISLAND.rx, iz = (z - ISLAND.z) / ISLAND.rz;
     if (ix * ix + iz * iz <= 1.15) return DISTRICTS[0];
     if (x >= 104 && x <= 150 && Math.abs(z - BRIDGE.z) < 14) return DISTRICTS[0];
@@ -427,7 +450,7 @@
     return DISTRICTS[1];
   }
   function isOnLand(x, z) {
-    if (x >= -500 && x <= 117 && z >= -440 && z <= 440) return true;
+    if (x >= -660 && x <= 117 && z >= -520 && z <= 520) return true;
     var ix = (x - ISLAND.x) / ISLAND.rx, iz = (z - ISLAND.z) / ISLAND.rz;
     if (ix * ix + iz * iz <= 1) return true;
     var jx = (x - ISLAND2.x) / ISLAND2.rx, jz = (z - ISLAND2.z) / ISLAND2.rz;
@@ -439,6 +462,32 @@
     if (x >= BRIDGE.x1 && x <= BRIDGE.x2 && Math.abs(z - BRIDGE.z) <= BRIDGE.halfW) return true;
     if (onCauseway(x, z)) return true;
     return false;
+  }
+  /* Abstand zur nächsten Fahrbahn-Kante in Metern (negativ = auf der Straße).
+     Damit steht nie wieder eine Palme/Laterne/Deko auf einer Fahrbahn. */
+  function roadClearance(x, z) {
+    var best = 1e9;
+    for (var i = 0; i < ROAD_SEGMENTS.length; i++) {
+      var s = ROAD_SEGMENTS[i];
+      var d = distToSegment(x, z, s.x1, s.z1, s.x2, s.z2) - s.w / 2;
+      if (d < best) best = d;
+    }
+    return best;
+  }
+  // Sucht in der Nähe einen Punkt mit genug Abstand zu allen Straßen.
+  // Liefert null, wenn es keinen gibt (Objekt wird dann gar nicht gesetzt).
+  function findClearSpot(x, z, margin, maxR) {
+    if (roadClearance(x, z) >= margin && isOnLand(x, z)) return { x: x, z: z };
+    var radii = [3, 5, 7, 9, 12, 15, 19, 24];
+    for (var ri = 0; ri < radii.length; ri++) {
+      if (radii[ri] > (maxR || 15)) break;
+      for (var ai = 0; ai < 16; ai++) {
+        var a = ai / 16 * Math.PI * 2 + ri * 0.4;
+        var nx = x + Math.cos(a) * radii[ri], nz = z + Math.sin(a) * radii[ri];
+        if (roadClearance(nx, nz) >= margin && isOnLand(nx, nz)) return { x: nx, z: nz };
+      }
+    }
+    return null;
   }
   function groundHeight(x, z) {
     if (x >= BRIDGE.x1 && x <= BRIDGE.x2 && Math.abs(z - BRIDGE.z) <= BRIDGE.halfW + 1) {
@@ -481,7 +530,7 @@
   function storageSet(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
   }
-  var GAME_VERSION = "Version 6 · Neue Grafik & Sounds";
+  var GAME_VERSION = "Version 7 · Bugfixes & Details";
   var DEFAULT_SETTINGS = {
     master: 90, music: 65, engine: 88, sfx: 92, mute: false, musicOn: true,
     quality: "medium", textureQuality: "high", glow: 120,
@@ -923,6 +972,46 @@
       }
     });
     TEX.water.repeat.set(46, 34);
+    TEX.shirt = makeTexture(64, 64, function (g, w, h) {
+      g.fillStyle = "#f4f4f6"; g.fillRect(0, 0, w, h);   // wird farbig getönt
+      for (var i = 0; i < 4; i++) {                        // Streifen-Muster
+        g.fillStyle = i % 2 ? "rgba(0,0,0,0.16)" : "rgba(255,255,255,0.20)";
+        g.fillRect(0, i * h / 4, w, h / 8);
+      }
+      g.fillStyle = "rgba(0,0,0,0.20)"; g.fillRect(w * 0.44, 0, w * 0.12, h);  // Reißverschluss-Linie
+      speckle(g, w, h, ["rgba(0,0,0,0.10)", "rgba(255,255,255,0.16)"], 160, 1.1);
+    });
+    TEX.denim = makeTexture(64, 64, function (g, w, h) {
+      g.fillStyle = "#e8e8ee"; g.fillRect(0, 0, w, h);   // wird farbig getönt
+      for (var i = 0; i < 16; i++) {
+        g.fillStyle = i % 2 ? "rgba(0,0,30,0.14)" : "rgba(255,255,255,0.12)";
+        g.fillRect(i * w / 16, 0, w / 32, h);
+      }
+      g.fillStyle = "rgba(255,190,90,0.55)";               // Nähte
+      g.fillRect(w * 0.08, 0, 1.6, h); g.fillRect(w * 0.9, 0, 1.6, h);
+    });
+    TEX.tire = makeTexture(64, 64, function (g, w, h) {
+      g.fillStyle = "#17171f"; g.fillRect(0, 0, w, h);
+      for (var i = 0; i < 8; i++) {                        // Reifenprofil
+        g.fillStyle = "rgba(255,255,255,0.20)";
+        g.save(); g.translate(i * w / 8, 0); g.rotate(0.5);
+        g.fillRect(0, -h * 0.2, w / 16, h * 1.4); g.restore();
+      }
+    });
+    TEX.wheel = makeTexture(64, 64, function (g, w, h) {
+      g.fillStyle = "#20202c"; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#d8dee8";
+      g.beginPath(); g.arc(w / 2, h / 2, w * 0.46, 0, 7); g.fill();
+      g.fillStyle = "#2a2a38";
+      for (var i = 0; i < 5; i++) {                        // 5 Speichen-Fenster
+        var a = i / 5 * Math.PI * 2;
+        g.beginPath();
+        g.arc(w / 2 + Math.cos(a) * w * 0.27, h / 2 + Math.sin(a) * h * 0.27, w * 0.13, 0, 7);
+        g.fill();
+      }
+      g.fillStyle = "#8a92a8";
+      g.beginPath(); g.arc(w / 2, h / 2, w * 0.13, 0, 7); g.fill();
+    });
     TEX.paint = makeTexture(64, 64, function (g, w, h) {
       g.fillStyle = "#f4f4f6"; g.fillRect(0, 0, w, h);    // Autolack, wird getönt
       speckle(g, w, h, ["rgba(255,255,255,0.5)", "rgba(160,170,190,0.25)"], 260, 1.1);
@@ -1028,6 +1117,19 @@
       g.fillStyle = "rgba(255,255,255,0.80)";             // Randlinien
       g.fillRect(w * 0.035, 0, w * 0.035, h);
       g.fillRect(w * 0.93, 0, w * 0.035, h);
+      // Flicken, Teerlinien, Kanaldeckel, Risse (V7-Details)
+      g.fillStyle = "rgba(0,0,0,0.22)";
+      g.fillRect(w * 0.12, h * 0.38, w * 0.3, h * 0.16);
+      g.fillRect(w * 0.6, h * 0.78, w * 0.26, h * 0.13);
+      g.strokeStyle = "rgba(0,0,0,0.35)"; g.lineWidth = Math.max(1, w / 90);
+      g.beginPath(); g.moveTo(w * 0.3, 0); g.lineTo(w * 0.34, h * 0.5); g.lineTo(w * 0.29, h); g.stroke();
+      g.beginPath(); g.moveTo(w * 0.72, h * 0.2); g.lineTo(w * 0.68, h * 0.62); g.stroke();
+      g.fillStyle = "rgba(70,76,92,0.9)";                  // Kanaldeckel
+      g.beginPath(); g.arc(w * 0.78, h * 0.3, w * 0.07, 0, 7); g.fill();
+      g.strokeStyle = "rgba(20,22,30,0.7)";
+      g.beginPath(); g.arc(w * 0.78, h * 0.3, w * 0.05, 0, 7); g.stroke();
+      g.fillStyle = "rgba(255,255,255,0.55)";              // Gulli am Rand
+      for (var gi = 0; gi < 4; gi++) g.fillRect(w * 0.055, h * 0.62 + gi * h * 0.035, w * 0.07, h * 0.016);
       g.fillStyle = "#ffe9a3";                            // Mittelstreifen (2 pro Kachel)
       g.fillRect(w * 0.475, h * 0.06, w * 0.05, h * 0.3);
       g.fillRect(w * 0.475, h * 0.56, w * 0.05, h * 0.3);
@@ -1147,6 +1249,7 @@
     buildIsland();
     buildBridge();
     buildNewAreas();
+    buildOuterAreas();
     buildTreesAndLights();
     buildCheckpoint();
     buildStoryMarker();
@@ -1158,7 +1261,11 @@
     water = new THREE.Mesh(new THREE.PlaneGeometry(2600, 1900, 44, 30),
       new THREE.MeshPhongMaterial({ map: TEX.water, color: 0x9fd4ff, shininess: 260, specular: 0xffd2a0, transparent: true, opacity: 0.95 }));
     water.rotation.x = -Math.PI / 2;
-    water.position.set(60, -0.3, 0);
+    // V7-Fix: Wasser liegt strikt unter dem Land (Land = y 0). Vorher
+    // reichten die Vertex-Wellen bis +0,35 m und fluteten die ganze Map.
+    water.position.set(0, -0.55, 0);
+    water.userData.baseY = -0.55;
+    water.userData.maxWaveY = -0.24;   // höchste mögliche Wellenkante
     water.userData.noCull = true;
     scene.add(water);
     if (water.geometry.attributes && water.geometry.attributes.position) {
@@ -1166,7 +1273,7 @@
     }
 
     // Festland-Basis (Mega-Map)
-    groundPlane(-191, 0, 618, 882, 0x4a5d52, 0.0);
+    groundPlane(-271.5, 0, 777, 1040, 0x4a5d52, 0.0);
     groundPlane(-350, -335, 300, 210, 0x5d6a5e, 0.008);   // Flughafen-Umfeld
     groundPlane(-20, -335, 330, 210, 0x62666e, 0.008);    // Industrie
     groundPlane(-425, -40, 160, 380, 0x4d7d4a, 0.008);    // Bergdorf
@@ -1178,7 +1285,7 @@
     groundPlane(35, -135, 86, 104, 0x3f8f57, 0.014);       // Sonnenpark
     groundPlane(42, 142, 122, 112, 0x6b6f78, 0.012);       // Hafen-Beton
     groundPlane(-140, 140, 122, 118, 0x4d7d4a, 0.012);     // Grüne Hügel
-    groundPlane(108, 0, 26, 882, 0xe8c98f, 0.02);          // Strand (Sand)
+    groundPlane(108, 0, 26, 1040, 0xe8c98f, 0.02);         // Strand (Sand)
     // Sonneninsel + Palmen-Keys: Sandring + Gras
     [ISLAND2].concat(KEYS).forEach(function (isl) {
       groundCircle(isl.x, isl.z, isl.rx + 5, isl.rz + 5, TEX.sand, 0xffffff, 0.02, 13);
@@ -1202,7 +1309,8 @@
         var walk = new THREE.Mesh(GEO.plane,
           texMat(TEX.sidewalk, 0xbfb9cf, (s.w + 3.6) / 4.5, len / 4.5));
         walk.rotation.set(-Math.PI / 2, 0, rotZ);
-        walk.position.set(cx, 0.03, cz);
+        walk.position.set(cx, 0.025, cz);
+        walk.renderOrder = 1;   // V7: klare Höhen-Staffelung gegen Z-Fighting
         walk.scale.set(s.w + 3.6, len, 1);
         walk.receiveShadow = true;
         scene.add(walk);
@@ -1228,11 +1336,101 @@
         s.kind === "path" ? texMat(TEX.sand, 0xd8c49a, s.w / 6, len / 6)
                           // Nasser Asphalt: Sonnen-Specular gibt Straßen Tiefe/Glanz.
                           : new THREE.MeshPhongMaterial({ map: tex, shininess: 105, specular: 0xffb37a }));
+      if (s.kind !== "path") {
+        m.material.polygonOffset = true;
+        m.material.polygonOffsetFactor = -2;
+        m.material.polygonOffsetUnits = -2;
+      }
       m.rotation.set(-Math.PI / 2, 0, rotZ);
-      m.position.set(cx, 0.045 + (idx % 5) * 0.0012, cz);
+      m.position.set(cx, 0.055 + (idx % 7) * 0.0016, cz);
       m.scale.set(s.w, len, 1);
       m.receiveShadow = true;
+      m.renderOrder = 2;
       scene.add(m);
+    });
+    buildRoadDetails();
+  }
+
+  // Zebrastreifen, Abbiegepfeile, Leitpfosten, Ampeln (V7, performant)
+  function buildRoadDetails() {
+    var stripeMat = new THREE.MeshBasicMaterial({ color: 0xf4f6ff });
+    var crossings = [[0, 0], [30, 0], [-30, 30], [60, -30], [88, -15], [-120, -15],
+                     [88, 135], [-120, 135], [0, -60], [192, -15], [-460, -15], [-560, -80]];
+    crossings.forEach(function (c) {
+      for (var i = -2; i <= 2; i++) {
+        var st = new THREE.Mesh(GEO.plane, stripeMat);
+        st.rotation.x = -Math.PI / 2;
+        st.position.set(c[0] + i * 1.7, 0.085, c[1] + 7.6);
+        st.scale.set(1.05, 3.4, 1);
+        st.renderOrder = 3;
+        st.userData.cullFactor = 0.8;
+        scene.add(st);
+      }
+    });
+    // Abbiege-/Geradeaus-Pfeile auf Highways
+    var arrowMat = new THREE.MeshBasicMaterial({ color: 0xffe9a3 });
+    ROAD_SEGMENTS.forEach(function (s) {
+      if (s.kind !== "highway") return;
+      var dx = s.x2 - s.x1, dz = s.z2 - s.z1, len = Math.hypot(dx, dz);
+      if (len < 130) return;
+      var ux = dx / len, uz = dz / len;
+      for (var d = 55; d < len - 30; d += 95) {
+        var ax = s.x1 + ux * d - uz * 2.6, az = s.z1 + uz * d + ux * 2.6;
+        var shaft = new THREE.Mesh(GEO.plane, arrowMat);
+        shaft.rotation.set(-Math.PI / 2, 0, Math.atan2(-ux, -uz));
+        shaft.position.set(ax, 0.082, az);
+        shaft.scale.set(0.75, 3.6, 1);
+        shaft.renderOrder = 3;
+        shaft.userData.cullFactor = 0.78;
+        scene.add(shaft);
+        var head = new THREE.Mesh(GEO.cone, arrowMat);
+        head.rotation.set(-Math.PI / 2, 0, Math.atan2(-ux, -uz));
+        head.position.set(ax + ux * 2.5, 0.082, az + uz * 2.5);
+        head.scale.set(2.1, 0.06, 2.2);
+        head.renderOrder = 3;
+        head.userData.cullFactor = 0.78;
+        scene.add(head);
+      }
+      // Leitpfosten mit Reflektor am Highway-Rand (nie auf der Fahrbahn)
+      for (var pd = 26; pd < len - 10; pd += 52) {
+        [-1, 1].forEach(function (side) {
+          var px = s.x1 + ux * pd + uz * side * (s.w / 2 + 1.5);
+          var pz = s.z1 + uz * pd - ux * side * (s.w / 2 + 1.5);
+          if (!isOnLand(px, pz) || roadClearance(px, pz) < 0.9) return;
+          var post = new THREE.Mesh(GEO.box, mat(0xf2f2f2));
+          post.position.set(px, 0.45, pz);
+          post.scale.set(0.22, 0.9, 0.22);
+          post.userData.cullFactor = 0.72;
+          scene.add(post);
+          var refl = new THREE.Mesh(GEO.box, neonMat(side > 0 ? 0xff3355 : 0xffe9a3));
+          refl.position.set(px, 0.82, pz);
+          refl.scale.set(0.26, 0.18, 0.26);
+          refl.userData.cullFactor = 0.72;
+          scene.add(refl);
+        });
+      }
+    });
+    // Ampeln an Hauptkreuzungen (Ecke, außerhalb der Fahrbahn)
+    [[7.4, 7.4], [37.4, -7.4], [-37.4, 37.4], [95.8, -23.8], [-112.2, -23.8],
+     [95.8, 143.8], [-552.2, -88.2]].forEach(function (c) {
+      var spot = findClearSpot(c[0], c[1], 0.9, 8);
+      if (!spot) return;
+      var g = new THREE.Group();
+      var pole = new THREE.Mesh(GEO.cyl, mat(0x2c2c3c));
+      pole.position.y = 2.1; pole.scale.set(0.18, 4.2, 0.18);
+      g.add(pole);
+      var box = new THREE.Mesh(GEO.box, mat(0x1c1c26));
+      box.position.y = 4.45; box.scale.set(0.55, 1.35, 0.45);
+      g.add(box);
+      [0xff3355, 0xffd166, 0x4ecb71].forEach(function (col, i) {
+        var lamp = new THREE.Mesh(GEO.sphere, neonMat(col));
+        lamp.position.set(0, 4.85 - i * 0.42, 0.26);
+        lamp.scale.set(0.3, 0.3, 0.18);
+        g.add(lamp);
+      });
+      g.position.set(spot.x, 0, spot.z);
+      g.userData.cullFactor = 0.82;
+      scene.add(g);
     });
   }
 
@@ -1297,19 +1495,19 @@
         }
       });
       // Niedrige Shops entlang des Highways (z=-15)
-      addBuilding(cx, -22.5, 12, 6, rand(5, 8), 0.8);
-      addBuilding(cx, -7.5, 12, 6, rand(5, 8), 0.8);
+      addBuilding(cx, -24.8, 12, 5.6, rand(5, 8), 0.8);   // V7: nicht mehr im Highway
+      addBuilding(cx, -6.5, 12, 3.6, rand(5, 8), 0.8);
     });
     // Zentraler Platz mit Brunnen südlich des Highways
-    groundPlane(0, 15, 24, 24, 0x8a7f9e, 0.03);
+    groundPlane(8, 15, 13, 24, 0x8a7f9e, 0.03);
     var fountain = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 0.9, 20), concreteMat(0xb8c4d8));
-    fountain.position.set(0, 0.45, 15); fountain.castShadow = true;
+    fountain.position.set(8, 0.45, 15); fountain.scale.set(0.72, 1, 0.72); fountain.castShadow = true;
     scene.add(fountain);
     var fw = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 0.25, 20),
       new THREE.MeshPhongMaterial({ color: 0x3fa7e0, shininess: 140 }));
-    fw.position.set(0, 0.95, 15);
+    fw.position.set(8, 0.95, 15); fw.scale.set(0.72, 1, 0.72);
     scene.add(fw);
-    circleColliders.push({ x: 0, z: 15, r: 4 });
+    circleColliders.push({ x: 8, z: 15, r: 2.7 });
   }
 
   function buildBeach() {
@@ -1317,7 +1515,7 @@
     for (var z = -168; z <= 72; z += 34) {
       if (Math.abs(z + 15) < 16) continue;               // Highway-Lücke
       if (z < -82) continue;                             // Sonnenpark bleibt frei
-      addBuilding(72, z + rand(-3, 3), 15, 20, rand(22, 44), 0.7);
+      addBuilding(71, z + rand(-3, 3), 12, 20, rand(22, 44), 0.7);
     }
     // Strandhütten + Sonnenschirme am Sand
     for (var i = 0; i < 9; i++) {
@@ -1459,9 +1657,9 @@
   function buildGreenHills() {
     var hillMat = texMat(TEX.grass, 0x4d8a4a, 7, 4);
     var hills = [
-      [-182, 96, 30, 13], [-178, 160, 36, 17], [-150, 192, 34, 14],
-      [-96, 100, 24, 10], [-88, 168, 28, 12], [-188, -178, 26, 11],
-      [-92, -188, 22, 9], [62, -192, 24, 9]
+      [-185, 98, 17, 11], [-182, 158, 19, 14], [-148, 195, 18, 12],
+      [-98, 98, 15, 9], [-86, 166, 16, 10], [-188, -182, 15, 9],
+      [-90, -192, 13, 8], [52, -195, 14, 8]
     ];
     hills.forEach(function (h) {
       var m = new THREE.Mesh(GEO.sphere, hillMat);
@@ -1478,7 +1676,9 @@
     }
     for (var r = 0; r < 16; r++) {
       var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.8, 2)), texMat(TEX.rock, 0x9aa0ae, 2, 2));
-      rock.position.set(rand(-192, -82), 0.6, rand(84, 192));
+      var rockSpot = findClearSpot(rand(-192, -82), rand(84, 192), 2.2, 18);
+      if (!rockSpot) continue;
+      rock.position.set(rockSpot.x, 0.6, rockSpot.z);
       rock.castShadow = true;
       scene.add(rock);
     }
@@ -1585,6 +1785,9 @@
   }
 
   function makeTree(x, z, s) {
+    var spot = findClearSpot(x, z, 1.7, 16);   // V7: nie auf der Fahrbahn
+    if (!spot) return null;
+    x = spot.x; z = spot.z;
     var g = new THREE.Group();
     var trunk = new THREE.Mesh(GEO.cyl, texMat(TEX.bark, 0x7a5638, 1, 2));
     trunk.position.y = 1.4; trunk.scale.set(0.5, 2.8, 0.5);
@@ -1613,6 +1816,9 @@
   }
   var frondGeo = null;
   function makePalm(x, z, s) {
+    var spot = findClearSpot(x, z, 1.7, 16);   // V7: nie auf der Fahrbahn
+    if (!spot) return null;
+    x = spot.x; z = spot.z;
     var g = new THREE.Group();
     var lean = rand(-0.14, 0.14), leanDir = rand(0, Math.PI * 2);
     var barkM = texMat(TEX.bark, 0x9a7a52, 1, 3);
@@ -1659,39 +1865,54 @@
   }
 
 
+  // Straßenlaterne mit Arm, Kugel, Halo und Lichtkegel. Steht dank
+  // findClearSpot garantiert neben (nie auf) der Fahrbahn.
+  function makeLamp(x, z) {
+    var spot = findClearSpot(x, z, 1.35, 12);
+    if (!spot) return null;
+    var g = new THREE.Group();
+    var pole = new THREE.Mesh(GEO.cyl, mat(0x33334a));
+    pole.position.y = 2.7; pole.scale.set(0.2, 5.4, 0.2);
+    g.add(pole);
+    var arm = new THREE.Mesh(GEO.box, mat(0x33334a));
+    arm.position.set(0, 5.42, 0.55); arm.scale.set(0.14, 0.14, 1.25);
+    g.add(arm);
+    var bulb = new THREE.Mesh(GEO.sphere, neonMat(0xffd98a));
+    bulb.position.set(0, 5.32, 1.12); bulb.scale.set(0.62, 0.62, 0.62);
+    g.add(bulb);
+    var halo = new THREE.Mesh(GEO.sphere, getHaloMat());
+    halo.position.copy(bulb.position); halo.scale.set(3.4, 3.4, 3.4);
+    g.add(halo);
+    var cone = new THREE.Mesh(GEO.cone, getHaloMat());
+    cone.position.set(0, 2.65, 1.12); cone.scale.set(5.2, 5.3, 5.2);
+    cone.rotation.x = Math.PI;
+    g.add(cone);
+    g.position.set(spot.x, 0, spot.z);
+    g.userData.cullFactor = 0.82;
+    scene.add(g);
+    return g;
+  }
+
   function buildTreesAndLights() {
     // Palmen am Strand-Boulevard und in Downtown
     for (var z = -190; z <= 190; z += 17) {
       if (Math.abs(z + 15) < 11) continue;
       makePalm(95.5, z + rand(-3, 3), rand(1, 1.35));
-      if (Math.random() < 0.6) makePalm(81, z + 8 + rand(-3, 3), rand(0.85, 1.15));
+      if (Math.random() < 0.6) makePalm(79.6, z + 8 + rand(-3, 3), rand(0.85, 1.15));
     }
     for (var i = 0; i < 26; i++) {
-      makePalm(rand(-72, 72), pick([-66, -24, 6, 36, 66]) + rand(-2, 2), rand(0.8, 1.1));
+      makePalm(rand(-72, 72), pick([-67.5, -37.5, 7.5, 37.5, 67.5]) + rand(-1.5, 1.5), rand(0.8, 1.1));
     }
-    // Straßenlaternen entlang der Hauptstraßen (sparsam, geteilte Geometrie)
-    var poleMat = mat(0x33334a);
-    var bulbMat = neonMat(0xffd98a);
+    // Straßenlaternen am Straßenrand (V7: Positionen korrigiert, Guard in makeLamp)
     var lampSpots = [];
     for (var d = -180; d <= 180; d += 60) {
-      lampSpots.push([81.5, d], [94.5, d + 22], [-113.5, d], [d, -8.5], [d, -21.5]);
+      lampSpots.push([80.2, d], [95.6, d + 22], [-112.2, d], [-127.8, d + 30],
+                     [d, -6.2], [d + 30, -23.8]);
     }
     for (var d2 = -60; d2 <= 60; d2 += 30) {
-      lampSpots.push([d2 + 6.4, -60], [-60, d2 + 6.4], [d2 + 6.4, 60], [60, d2 + 6.4]);
+      lampSpots.push([d2 + 6.4, -66.4], [-66.4, d2 + 6.4], [d2 + 6.4, 66.4], [66.4, d2 + 6.4]);
     }
-    lampSpots.forEach(function (p) {
-      if (p[0] > 104 && p[0] < 150) return;
-      var pole = new THREE.Mesh(GEO.cyl, poleMat);
-      pole.position.set(p[0], 2.7, p[1]); pole.scale.set(0.2, 5.4, 0.2);
-      scene.add(pole);
-      var bulb = new THREE.Mesh(GEO.sphere, bulbMat);
-      bulb.position.set(p[0], 5.5, p[1]); bulb.scale.set(0.62, 0.62, 0.62);
-      scene.add(bulb);
-      var halo = new THREE.Mesh(GEO.sphere, getHaloMat());
-      halo.position.copy(bulb.position); halo.scale.set(3.2, 3.2, 3.2);
-      pole.userData.cullFactor = bulb.userData.cullFactor = halo.userData.cullFactor = 0.82;
-      scene.add(halo);
-    });
+    lampSpots.forEach(function (p) { makeLamp(p[0], p[1]); });
   }
 
 
@@ -1733,12 +1954,12 @@
     addBox(-292, 27.5, -306, 9, 4, 9, texMat(TEX.glass, 0xffffff, 3, 1), true);
     circleColliders.push({ x: -292, z: -306, r: 3.4 });
     [[-438, -306], [-262, -306]].forEach(function (hp) {
-      addBox(hp[0], 5.5, hp[1], 34, 11, 22, metalMat(0x98a2b8), true);
+      addBox(hp[0], 5.5, hp[1], 26, 11, 22, metalMat(0x98a2b8), true);
       var hroof = new THREE.Mesh(GEO.cyl, metalMat(0x66708a));
       hroof.rotation.z = Math.PI / 2; hroof.rotation.y = Math.PI / 2;
       hroof.position.set(hp[0], 11, hp[1]); hroof.scale.set(22, 34, 7);
       scene.add(hroof);
-      addCollider(hp[0], hp[1], 34, 22);
+      addCollider(hp[0], hp[1], 26, 22);
     });
     function makePlane(x, z, ry, color) {
       var g = new THREE.Group();
@@ -1755,11 +1976,11 @@
       stripe.scale.set(24, 0.7, 3.55); stripe.position.set(0, 4.3, 0); g.add(stripe);
       g.position.set(x, 0, z); g.rotation.y = ry;
       scene.add(g);
-      circleColliders.push({ x: x, z: z, r: 9 });
+      circleColliders.push({ x: x, z: z, r: 5.5 });
     }
-    makePlane(-415, -338, 0.15, 0xff4fd8);
+    makePlane(-415, -350, 0.15, 0xff4fd8);
     makePlane(-285, -382, -0.1, 0x35e0ff);
-    makePlane(-350, -392, 0.05, 0xffd166);
+    makePlane(-382, -392, 0.05, 0xffd166);
 
     /* Industrie Nord */
     [[-82, -378], [-52, -292], [8, -378], [62, -292], [-82, -292], [62, -378]].forEach(function (wp) {
@@ -1789,7 +2010,7 @@
     }
 
     /* Bergdorf West */
-    [[-478, -150, 46, 34], [-482, -30, 54, 42], [-475, 95, 44, 32], [-445, -205, 38, 28], [-448, 150, 40, 30]].forEach(function (mp) {
+    [[-505, -150, 30, 34], [-512, -30, 34, 42], [-502, 95, 28, 32], [-492, -205, 24, 28], [-495, 150, 26, 30]].forEach(function (mp) {
       var peak = new THREE.Mesh(GEO.cone, texMat(TEX.rock, 0x6a7e8c, 6, 3));
       peak.position.set(mp[0], mp[3] / 2 - 2, mp[1]);
       peak.scale.set(mp[2] * 2, mp[3], mp[2] * 2);
@@ -1799,7 +2020,7 @@
       snow.position.set(mp[0], mp[3] - 6, mp[1]);
       snow.scale.set(mp[2] * 0.62, mp[3] * 0.34, mp[2] * 0.62);
       scene.add(snow);
-      circleColliders.push({ x: mp[0], z: mp[1], r: mp[2] * 0.78 });
+      circleColliders.push({ x: mp[0], z: mp[1], r: mp[2] * 0.72 });
     });
     [[-405, -95], [-405, -25], [-438, 28], [-398, 55], [-438, -120]].forEach(function (cab) {
       addBox(cab[0], 2.2, cab[1], 9, 4.4, 8, texMat(TEX.wood, 0xa87850, 3, 2), true);
@@ -1829,9 +2050,9 @@
           mat(Math.round(ta * 10) % 2 ? 0xe84a5f : 0xffffff), false, tang);
       }
     }
-    addBox(trackCx, 4, trackCz + trackRz + 17, 58, 8, 12, concreteMat(0xd8dee8), true);   // Tribüne
-    addBox(trackCx, 9.2, trackCz + trackRz + 17, 60, 1, 14, neonMat(0xff4fd8), false);
-    addCollider(trackCx, trackCz + trackRz + 17, 58, 12);
+    addBox(trackCx, 4, trackCz + trackRz + 9, 58, 8, 12, concreteMat(0xd8dee8), true);   // Tribüne (V7: weg von der Straße)
+    addBox(trackCx, 9.2, trackCz + trackRz + 9, 60, 1, 14, neonMat(0xff4fd8), false);
+    addCollider(trackCx, trackCz + trackRz + 9, 58, 12);
     [-8, 8].forEach(function (off) {
       addBox(trackCx + off, 5, trackCz - trackRz, 1.2, 10, 1.2, mat(0x33334a), true);
     });
@@ -1869,7 +2090,7 @@
       var hay = new THREE.Mesh(GEO.cyl, texMat(TEX.field, 0xe8d27a, 3, 1));
       hay.rotation.z = Math.PI / 2;
       hay.position.set(rand(-168, 82), 1, rand(272, 392));
-      if (Math.abs(hay.position.z - 330) < 9 || Math.abs(hay.position.x + 40) < 8 || Math.abs(hay.position.x - 30) < 8) continue;
+      if (roadClearance(hay.position.x, hay.position.z) < 2.4) continue;   // V7
       hay.scale.set(2, 2.4, 2); hay.castShadow = true;
       scene.add(hay);
     }
@@ -1878,7 +2099,7 @@
     [[400, -292, 30], [472, -292, 38], [400, -232, 24], [472, -232, 32]].forEach(function (hb) {
       addBuilding(hb[0], hb[1], 17, 20, hb[2], 0.85);
     });
-    [[345, -300], [345, -230], [525, -300], [525, -230], [435, -352]].forEach(function (hut) {
+    [[345, -300], [345, -230], [525, -300], [525, -230], [452, -352]].forEach(function (hut) {
       addBox(hut[0], 2.2, hut[1], 9, 4.4, 8, wallMat(pick([0xfff2d8, 0xffd8e8, 0xd8f2ff])), true);
       addHouseDetails(hut[0], hut[1], 9, 8, 0x3c78a8);
       var hroof2 = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), roofMat(0xd0744f));
@@ -1906,6 +2127,7 @@
         var kx2 = key.x + rand(-key.rx * 0.45, key.rx * 0.45);
         var kz2 = key.z + rand(-key.rz * 0.45, key.rz * 0.45);
         if (Math.abs(kz2 - key.z) < 8) continue;
+        if (roadClearance(kx2, kz2) < 6) continue;   // V7: Hütte nie auf der Straße
         addBox(kx2, 2, kz2, 7.5, 4, 6.5, wallMat(pick([0xfff2d8, 0xffd8e8, 0xd8f2ff, 0xe8ffd8])), true);
         addHouseDetails(kx2, kz2, 7.5, 6.5, 0x2e9e8a);
         var kroof = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), roofMat(0xd8a85e));
@@ -1921,9 +2143,9 @@
 
     /* Verstreute Bäume + Laternen im neuen Land (sparsam, wird gecullt) */
     var placedTrees = 0, guard = 0;
-    while (placedTrees < 170 && guard < 900) {
+    while (placedTrees < 240 && guard < 1400) {
       guard++;
-      var trx = rand(-495, 105), trz = rand(-435, 435);
+      var trx = rand(-650, 105), trz = rand(-515, 515);
       if (trx > -205 && trx < 120 && trz > -205 && trz < 205) continue;  // Kernstadt schon begrünt
       var nearRoad = false;
       for (var ri = 0; ri < ROAD_SEGMENTS.length; ri++) {
@@ -1935,25 +2157,62 @@
       makeTree(trx, trz, rand(0.9, 1.7));
       placedTrees++;
     }
-    var poleMat2 = mat(0x33334a);
-    var bulbMat2 = neonMat(0xffd98a);
     var lampLine = [];
-    for (var ld = -400; ld <= 400; ld += 80) {
-      lampLine.push([-452, ld], [-292, ld + 30], [ld, -392], [ld, 392], [96, ld]);
+    for (var ld = -480; ld <= 480; ld += 80) {
+      lampLine.push([-451.8, ld], [-468.2, ld + 40], [-292.2, ld + 30],
+                    [ld, -391.8], [ld, 391.8], [80.2, ld], [-612.2, ld + 20]);
     }
-    lampLine.forEach(function (lp) {
-      if (!isOnLand(lp[0], lp[1])) return;
-      var pole = new THREE.Mesh(GEO.cyl, poleMat2);
-      pole.position.set(lp[0], 2.7, lp[1]); pole.scale.set(0.2, 5.4, 0.2);
-      scene.add(pole);
-      var bulb = new THREE.Mesh(GEO.sphere, bulbMat2);
-      bulb.position.set(lp[0], 5.5, lp[1]); bulb.scale.set(0.62, 0.62, 0.62);
-      scene.add(bulb);
-      var halo = new THREE.Mesh(GEO.sphere, getHaloMat());
-      halo.position.copy(bulb.position); halo.scale.set(3.4, 3.4, 3.4);
-      pole.userData.cullFactor = bulb.userData.cullFactor = halo.userData.cullFactor = 0.82;
-      scene.add(halo);
+    lampLine.forEach(function (lp) { makeLamp(lp[0], lp[1]); });
+  }
+
+  /* ---- Version 7: Waldtal, Nord- und Südküste ---- */
+  function buildOuterAreas() {
+    groundPlane(-580, 0, 170, 1040, 0x3f6e46, 0.006);        // Waldtal-Wald
+    groundPlane(-185, -480, 790, 82, 0x5d8a58, 0.006);       // Nordküste
+    groundPlane(-185, 480, 790, 82, 0x6a9a52, 0.006);        // Südküste
+    // Waldtal-Dorf: Häuser in den Blöcken zwischen den Straßen
+    var wallCols = [0xfff2d8, 0xd8f2ff, 0xe8ffd8, 0xffd8e8, 0xfdf6e3];
+    [[-590, -120], [-590, -40], [-590, 40], [-590, 120],
+     [-530, -120], [-530, -40], [-530, 40], [-530, 120],
+     [-590, -200], [-530, 200]].forEach(function (hp) {
+      addBox(hp[0], 2.3, hp[1], 9, 4.6, 8, wallMat(pick(wallCols)), true);
+      addHouseDetails(hp[0], hp[1], 9, 8, 0x4a6e3a);
+      var roof = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), roofMat(0x5a7a4a));
+      roof.position.set(hp[0], 6.4, hp[1]); roof.rotation.y = Math.PI / 4;
+      roof.scale.set(9.8, 3.6, 8.8); roof.castShadow = true;
+      scene.add(roof);
+      addCollider(hp[0], hp[1], 9, 8);
     });
+    // Waldsee + Aussichtsturm im Waldtal
+    var lake = new THREE.Mesh(new THREE.CircleGeometry(1, 26),
+      new THREE.MeshPhongMaterial({ color: 0x2e8fc9, shininess: 150, specular: 0xffb37a }));
+    lake.rotation.x = -Math.PI / 2;
+    lake.position.set(-600, 0.04, 235); lake.scale.set(26, 17, 1);
+    scene.add(lake);
+    circleColliders.push({ x: -600, z: 235, r: 17 });
+    addBox(-525, 7, -215, 5.5, 14, 5.5, texMat(TEX.wood, 0x8a6a4a, 2, 4), true);
+    var troof = new THREE.Mesh(GEO.cone, roofMat(0x4a6e3a));
+    troof.position.set(-525, 16.2, -215); troof.scale.set(8, 4.4, 8);
+    scene.add(troof);
+    addCollider(-525, -215, 5.5, 5.5);
+    // Dichter Wald (Guard in makeTree hält Straßen frei)
+    for (var ti = 0; ti < 130; ti++) {
+      makeTree(rand(-652, -505), rand(-500, 500), rand(1, 1.9));
+    }
+    for (var ni = 0; ni < 46; ni++) {
+      makeTree(rand(-600, 80), pick([rand(-516, -478), rand(478, 516)]), rand(0.9, 1.6));
+    }
+    // Palmen an Nord-/Südküste neben der Küstenstraße
+    for (var px = -440; px <= 70; px += 42) {
+      makePalm(px + rand(-6, 6), -461 + rand(-3, 3), rand(0.95, 1.3));
+      makePalm(px + rand(-6, 6), 461 + rand(-3, 3), rand(0.95, 1.3));
+    }
+    // Laternen am Außenring
+    for (var ld = -460; ld <= 460; ld += 92) {
+      makeLamp(-612.2, ld);
+      makeLamp(ld - 60, -492.2);
+      makeLamp(ld - 60, 492.2);
+    }
   }
 
   /* Distanz-Culling: ferne Objekte werden ausgeblendet (Performance) */
@@ -1988,18 +2247,18 @@
     driveCars.forEach(function (dc) {
       if (inCar && dc === currentCar) { dc.mesh.visible = true; return; }
       var ddx = dc.mesh.position.x - target.x, ddz = dc.mesh.position.z - target.z;
-      var carView = view * 0.74 + 20;
+      var carView = Math.max(view * 0.88 + 30, 200);   // V7: nie unsichtbar in der Nähe
       dc.mesh.visible = (ddx * ddx + ddz * ddz) < carView * carView;
     });
     npcCars.forEach(function (npc) {
       if (!npc.active) { npc.mesh.visible = false; return; }
       var ndx = npc.mesh.position.x - target.x, ndz = npc.mesh.position.z - target.z;
-      var npcView = view * 0.74 + 20;
+      var npcView = Math.max(view * 0.88 + 30, 200);   // V7: nie unsichtbar in der Nähe
       npc.mesh.visible = (ndx * ndx + ndz * ndz) < npcView * npcView;
     });
     peds.forEach(function (ped) {
       var pdx = ped.mesh.position.x - target.x, pdz = ped.mesh.position.z - target.z;
-      var pedView = view * 0.62 + 15;
+      var pedView = Math.max(view * 0.72 + 20, 140);
       ped.mesh.visible = (pdx * pdx + pdz * pdz) < pedView * pedView;
     });
   }
@@ -2015,7 +2274,9 @@
     { x: -350, z: -330 }, { x: -460, z: -400 }, { x: -20, z: -330 }, { x: 88, z: -400 },
     { x: -425, z: -60 }, { x: -340, z: 264 }, { x: -340, z: 400 }, { x: -30, z: 330 },
     { x: 88, z: 400 }, { x: 435, z: -265 }, { x: 505, z: -320 }, { x: 365, z: -200 },
-    { x: 355, z: 195 }, { x: 465, z: 262 }, { x: -460, z: 400 }, { x: -300, z: -260 }
+    { x: 355, z: 195 }, { x: 465, z: 262 }, { x: -460, z: 400 }, { x: -300, z: -260 },
+    { x: -620, z: -15 }, { x: -560, z: -80 }, { x: -180, z: -500 }, { x: 88, z: -500 },
+    { x: -180, z: 500 }, { x: -620, z: 400 }, { x: -560, z: 80 }
   ];
   function buildCheckpoint() {
     checkpoint = new THREE.Group();
@@ -2062,7 +2323,8 @@
   /* ---------------- Figuren & Autos ---------------- */
   function makePerson(shirt, pants, skin) {
     var g = new THREE.Group();
-    var shirtM = new THREE.MeshLambertMaterial({ color: shirt });
+    var shirtM = texMat(TEX.shirt, shirt, 2, 1);          // V7: Muster-Shirt
+    var pantsM = texMat(TEX.denim, pants, 2, 1);          // V7: Jeans-Textur
     var skinM = new THREE.MeshLambertMaterial({ color: skin });
     // Runder Oberkörper: Zylinder + Schulter-Kugel + Hüfte
     var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.4, 0.95, 14), shirtM);
@@ -2070,12 +2332,35 @@
     var shoulders = new THREE.Mesh(GEO.sphere, shirtM);
     shoulders.position.y = 1.66; shoulders.scale.set(1.05, 0.55, 0.72);
     shoulders.castShadow = true; g.add(shoulders);
-    var hips = new THREE.Mesh(GEO.sphere, new THREE.MeshLambertMaterial({ color: pants }));
+    var hips = new THREE.Mesh(GEO.sphere, pantsM);
     hips.position.y = 0.86; hips.scale.set(0.82, 0.5, 0.66); g.add(hips);
     var head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 13), skinM);
     head.position.y = 2.08; head.castShadow = true; g.add(head);
     var nose = new THREE.Mesh(GEO.sphere, skinM);
     nose.position.set(0, 2.04, 0.29); nose.scale.set(0.11, 0.11, 0.11); g.add(nose);
+    // V7: Gesicht (Augen, Mund), Kragen, Gürtel, Tasche
+    [-0.11, 0.11].forEach(function (ex) {
+      var eye = new THREE.Mesh(GEO.sphere, mat(0x1c1c26));
+      eye.position.set(ex, 2.14, 0.27); eye.scale.set(0.07, 0.09, 0.05); g.add(eye);
+      var brow = new THREE.Mesh(GEO.box, mat(0x33231a));
+      brow.position.set(ex, 2.24, 0.27); brow.scale.set(0.13, 0.03, 0.04); g.add(brow);
+    });
+    var mouth = new THREE.Mesh(GEO.box, mat(0x9a4a44));
+    mouth.position.set(0, 1.93, 0.28); mouth.scale.set(0.14, 0.035, 0.04); g.add(mouth);
+    [-0.2, 0.2].forEach(function (cx2) {
+      var cheek = new THREE.Mesh(GEO.sphere, mat(0xffb3a0));
+      cheek.position.set(cx2, 2.0, 0.24); cheek.scale.set(0.1, 0.07, 0.05); g.add(cheek);
+    });
+    var collar = new THREE.Mesh(GEO.cyl, shirtM);
+    collar.position.y = 1.78; collar.scale.set(0.52, 0.14, 0.52); g.add(collar);
+    var belt = new THREE.Mesh(GEO.cyl, mat(0x3a2a1c));
+    belt.position.y = 0.94; belt.scale.set(0.84, 0.13, 0.7); g.add(belt);
+    var buckle = new THREE.Mesh(GEO.box, mat(0xffd166));
+    buckle.position.set(0, 0.94, 0.36); buckle.scale.set(0.16, 0.11, 0.05); g.add(buckle);
+    if (Math.random() < 0.45) {                            // Rucksack
+      var pack = new THREE.Mesh(GEO.sphere, mat(pick([0xff5f6d, 0x35a0c8, 0xffd166, 0x7dff9a])));
+      pack.position.set(0, 1.32, -0.42); pack.scale.set(0.62, 0.82, 0.4); g.add(pack);
+    }
     if (Math.random() < 0.4) {
       // Cap mit Schirm
       var capM = mat(pick([0xff4fd8, 0x35e0ff, 0xffe14d, 0xff7a3c, 0x2e9e5b]));
@@ -2087,30 +2372,49 @@
       var hair = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 9, 0, Math.PI * 2, 0, Math.PI * 0.58),
         mat(pick([0x33231a, 0x5a3a22, 0x1c1c26, 0x8a6a3a, 0xd8c49a])));
       hair.position.y = 2.13; g.add(hair);
+      if (Math.random() < 0.4) {                           // Pferdeschwanz
+        var tail = new THREE.Mesh(GEO.cyl, hair.material);
+        tail.position.set(0, 1.92, -0.34); tail.scale.set(0.2, 0.62, 0.2);
+        tail.rotation.x = 0.35; g.add(tail);
+      }
     }
-    function limb(x, y, color, len, isLeg) {
+    function limb(x, y, upperMat, lowerMat, len, isLeg) {
       var pivot = new THREE.Group(); pivot.position.set(x, y, 0);
-      var m = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.095, len, 10),
-        new THREE.MeshLambertMaterial({ color: color }));
-      m.position.y = -len / 2; m.castShadow = true;
-      pivot.add(m);
+      var upperLen = len * 0.52, lowerLen = len * 0.48;
+      var upper = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, upperLen, 10), upperMat);
+      upper.position.y = -upperLen / 2; upper.castShadow = true;
+      pivot.add(upper);
+      var joint = new THREE.Group();                       // Ellbogen / Knie
+      joint.position.y = -upperLen;
+      pivot.add(joint);
+      var lower = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, lowerLen, 10), lowerMat);
+      lower.position.y = -lowerLen / 2; lower.castShadow = true;
+      joint.add(lower);
       if (isLeg) {
-        var shoe = new THREE.Mesh(GEO.sphere, mat(pick([0xf2f2f2, 0x22222e, 0xff5f6d])));
-        shoe.position.set(0, -len + 0.02, 0.09);
-        shoe.scale.set(0.24, 0.16, 0.42);
-        pivot.add(shoe);
+        var shoe = new THREE.Mesh(GEO.sphere, mat(pick([0xf2f2f2, 0x22222e, 0xff5f6d, 0x35e0ff])));
+        shoe.position.set(0, -lowerLen + 0.02, 0.09);
+        shoe.scale.set(0.24, 0.16, 0.44);
+        joint.add(shoe);
+        var sole = new THREE.Mesh(GEO.box, mat(0xf2f2f2));
+        sole.position.set(0, -lowerLen - 0.04, 0.09);
+        sole.scale.set(0.22, 0.06, 0.44);
+        joint.add(sole);
       } else {
         var hand = new THREE.Mesh(GEO.sphere, skinM);
-        hand.position.y = -len - 0.03;
+        hand.position.y = -lowerLen - 0.03;
         hand.scale.set(0.2, 0.22, 0.2);
-        pivot.add(hand);
+        joint.add(hand);
       }
+      pivot.userData.joint = joint;
       g.add(pivot);
       return pivot;
     }
     var parts = {
-      armL: limb(-0.5, 1.64, shirt, 0.78, false), armR: limb(0.5, 1.64, shirt, 0.78, false),
-      legL: limb(-0.2, 0.86, pants, 0.84, true), legR: limb(0.2, 0.86, pants, 0.84, true)
+      armL: limb(-0.5, 1.64, shirtM, skinM, 0.78, false),
+      armR: limb(0.5, 1.64, shirtM, skinM, 0.78, false),
+      legL: limb(-0.2, 0.86, pantsM, pantsM, 0.84, true),
+      legR: limb(0.2, 0.86, pantsM, pantsM, 0.84, true),
+      head: head, torso: torso
     };
     return { group: g, parts: parts };
   }
@@ -2119,7 +2423,18 @@
   function animatePerson(parts, phase, amount) {
     var s = Math.sin(phase) * amount;
     parts.legL.rotation.x = s; parts.legR.rotation.x = -s;
-    parts.armL.rotation.x = -s * 0.8; parts.armR.rotation.x = s * 0.8;
+    parts.armL.rotation.x = -s * 0.85; parts.armR.rotation.x = s * 0.85;
+    // V7: Knie/Ellbogen beugen sich mit, Kopf wippt leicht
+    if (parts.legL.userData.joint) {
+      parts.legL.userData.joint.rotation.x = Math.max(0, -Math.sin(phase)) * amount * 0.85;
+      parts.legR.userData.joint.rotation.x = Math.max(0, Math.sin(phase)) * amount * 0.85;
+      parts.armL.userData.joint.rotation.x = -0.25 - Math.max(0, Math.sin(phase)) * amount * 0.5;
+      parts.armR.userData.joint.rotation.x = -0.25 - Math.max(0, -Math.sin(phase)) * amount * 0.5;
+    }
+    if (parts.head) {
+      parts.head.rotation.z = Math.sin(phase * 2) * 0.045 * amount * 2;
+      parts.head.position.y = 2.08 + Math.abs(Math.cos(phase)) * 0.035 * amount * 2;
+    }
   }
 
   // Autotypen: Maße + Fahreigenschaften. Alle Namen/Formen sind erfunden.
@@ -2172,16 +2487,39 @@
         spec.l / 2 - 0.55, spec.w * 0.92, spec.bodyH * 0.55, 1.25);
       hood.castShadow = !!isDrivable;
     }
-    // Seitenlinie (nur fahrbare Autos, NPCs einfacher = flüssiger)
-    if (isDrivable) [-1, 1].forEach(function (s) {
+    // Seitenlinie + Türlinien + Griffe (V7; NPCs etwas einfacher)
+    [-1, 1].forEach(function (s) {
       part(GEO.box, chrome, s * (spec.w / 2 + 0.015), spec.bodyY + 0.08, 0,
         0.03, 0.07, spec.l * 0.82);
+      if (isDrivable) {
+        [-0.55, 0.55].forEach(function (dz) {              // Türfugen
+          part(GEO.box, dark, s * (spec.w / 2 + 0.012), spec.bodyY + 0.05, dz,
+            0.025, spec.bodyH * 0.92, 0.045);
+        });
+        [-0.28, 0.82].forEach(function (dz) {              // Türgriffe
+          part(GEO.box, chrome, s * (spec.w / 2 + 0.045), spec.bodyY + spec.bodyH * 0.32, dz,
+            0.05, 0.055, 0.3);
+        });
+        part(GEO.box, dark, s * (spec.w / 2 + 0.01), 0.3, 0,
+          0.03, 0.16, spec.l * 0.7);                       // Schweller
+      }
     });
+    // Kofferraum-Stufe hinten + Heckklappen-Linie
+    if (type !== "van" && type !== "pickup") {
+      part(GEO.wedge, paint, 0, spec.bodyY + spec.bodyH * 0.3, -spec.l / 2 + 0.5,
+        spec.w * 0.9, spec.bodyH * 0.5, 1.05).rotation.x = Math.PI;
+    }
     // Stoßfänger + Kühlergrill
     part(GEO.body, dark, 0, 0.38, spec.l / 2 + 0.1, spec.w * 0.98, 0.34, 0.34);
     part(GEO.body, dark, 0, 0.4, -spec.l / 2 - 0.1, spec.w * 0.98, 0.36, 0.34);
     if (isDrivable) {
       part(GEO.box, dark, 0, spec.bodyY + 0.02, spec.l / 2 + 0.06, spec.w * 0.52, 0.3, 0.08);
+      [-0.09, 0, 0.09].forEach(function (dy) {             // Grill-Lamellen
+        part(GEO.box, chrome, 0, spec.bodyY + 0.02 + dy, spec.l / 2 + 0.11,
+          spec.w * 0.48, 0.035, 0.03);
+      });
+      part(GEO.sphere, chrome, 0, spec.bodyY + 0.02, spec.l / 2 + 0.12,
+        0.2, 0.2, 0.08);                                   // Logo-Kreis
       var exhaust = part(GEO.cyl, chrome, spec.w * 0.32, 0.3, -spec.l / 2 - 0.22, 0.17, 0.34, 0.17);
       exhaust.rotation.x = Math.PI / 2;
     }
@@ -2203,6 +2541,8 @@
       });
       part(GEO.body, paint, 0, spec.bodyY + spec.bodyH / 2 + 0.06, -0.2,
         spec.w * 0.96, 0.14, spec.l * 0.9);                   // Dachkante
+      if (isDrivable) part(GEO.body, dark, 0, spec.bodyY + spec.bodyH / 2 + 0.32, -0.5,
+        1.25, 0.38, 2.3);                                     // Dachbox
     } else {
       // Abgeschrägte Glas-Kabine (schräge Front-/Heckscheibe) + Lackdach
       var cabin = part(GEO.cabin, glass, 0, spec.cabinY, spec.cabinZ,
@@ -2281,7 +2621,7 @@
       };
     }
     var cg = carGeoCache[wheelR];
-    var wheelMat = mat(0x16161e);
+    var wheelMat = texMat(TEX.tire, 0xffffff, 6, 1);      // V7: Reifenprofil
     var wheels = [];
     var wz = spec.l / 2 - 0.88, wx = spec.w / 2 - 0.04;
     [[-wx, wz], [wx, wz], [-wx, -wz], [wx, -wz]].forEach(function (p) {
@@ -2300,6 +2640,13 @@
       var hub = new THREE.Mesh(cg.hub, texMat(TEX.metal, 0xe8ecf4, 3, 1));
       hub.rotation.z = Math.PI / 2;
       w.add(hub);
+      // V7: Speichen-Felgenkappe außen (geteilte Geometrie/Textur)
+      if (!carGeoCache.cap) carGeoCache.cap = new THREE.CircleGeometry(0.5, 18);
+      var cap = new THREE.Mesh(carGeoCache.cap, texMat(TEX.wheel, 0xffffff, 1, 1));
+      cap.scale.set(wheelR * 1.24, wheelR * 1.24, 1);
+      cap.position.x = (p[0] > 0 ? 1 : -1) * 0.2;
+      cap.rotation.y = p[0] > 0 ? Math.PI / 2 : -Math.PI / 2;
+      w.add(cap);
       w.position.set(p[0], wheelR, p[1]);
       g.add(w); wheels.push(w);
     });
@@ -2312,6 +2659,16 @@
     });
     part(GEO.box, neonMat(0xff3355), 0, spec.bodyY + 0.16, -spec.l / 2 - 0.05,
       spec.w * 0.78, 0.17, 0.09);
+    // Kennzeichen vorn + hinten (V7)
+    part(GEO.box, mat(0xf4f6ff), 0, 0.42, spec.l / 2 + 0.29, 0.72, 0.2, 0.04);
+    part(GEO.box, mat(0xf4f6ff), 0, 0.46, -spec.l / 2 - 0.29, 0.72, 0.2, 0.04);
+    part(GEO.box, mat(0x2456a8), -0.3, 0.42, spec.l / 2 + 0.315, 0.1, 0.2, 0.02);
+    if (isDrivable) [-1, 1].forEach(function (s) {         // Scheinwerfer-Innenleben
+      part(GEO.sphere, chrome, s * spec.w * 0.33, spec.bodyY + 0.1,
+        spec.l / 2 + 0.19, 0.3, 0.16, 0.1);
+      part(GEO.sphere, neonMat(0xffffff), s * spec.w * 0.33, spec.bodyY + 0.1,
+        spec.l / 2 + 0.24, 0.14, 0.1, 0.06);
+    });
     if (isDrivable) {
       // Neon-Unterbodenlicht, damit man fahrbare Autos erkennt
       var under = new THREE.Mesh(new THREE.PlaneGeometry(spec.w + 0.9, spec.l + 0.9),
@@ -2364,21 +2721,21 @@
 
     // Acht fahrbare Autos, über die Stadtteile verteilt (am Straßenrand geparkt).
     var fleet = [
-      { name: "Neon Flitzer",   type: "sport",   color: 0x12c2d8, x: 34.8,  z: 22,   angle: Math.PI,
+      { name: "Neon Flitzer",   type: "sport",   color: 0x12c2d8, x: 36.3,  z: 22,   angle: Math.PI,
         tagline: "der Schnellste der Stadt!" },
-      { name: "Stadtfloh",      type: "compact", color: 0xff5f9e, x: -145.4, z: -150, angle: 0,
+      { name: "Stadtfloh",      type: "compact", color: 0xff5f9e, x: -144.6, z: -150, angle: 0,
         tagline: "klein, aber super wendig." },
-      { name: "Sonnen-Taxi",    type: "taxi",    color: 0xf2c14e, x: 93.2,  z: -52,  angle: Math.PI,
+      { name: "Sonnen-Taxi",    type: "taxi",    color: 0xf2c14e, x: 95.4,  z: -52,  angle: Math.PI,
         tagline: "bereit für die nächste Fahrt." },
-      { name: "Strand-Pickup",  type: "pickup",  color: 0xff8a3c, x: 59.6,  z: 124,  angle: 0,
+      { name: "Strand-Pickup",  type: "pickup",  color: 0xff8a3c, x: 61.3,  z: 124,  angle: 0,
         tagline: "robust und gemütlich." },
-      { name: "Palmen-Cabrio",  type: "cabrio",  color: 0x3fe0b0, x: 93.2,  z: 72,   angle: Math.PI,
+      { name: "Palmen-Cabrio",  type: "cabrio",  color: 0x3fe0b0, x: 95.4,  z: 72,   angle: Math.PI,
         tagline: "offen durch den Sonnenuntergang!" },
-      { name: "Familien-SUV",   type: "suv",     color: 0x3c78e8, x: -163.4, z: 150,  angle: 0,
+      { name: "Familien-SUV",   type: "suv",     color: 0x3c78e8, x: -162.1, z: 150,  angle: 0,
         tagline: "groß und bequem." },
-      { name: "Lila Limousine", type: "limo",    color: 0x8a4fd0, x: -34.8, z: 45,   angle: 0,
+      { name: "Lila Limousine", type: "limo",    color: 0x8a4fd0, x: -36.3, z: 45,   angle: 0,
         tagline: "lang und elegant." },
-      { name: "Insel-Van",      type: "van",     color: 0x4ecb71, x: 196.6, z: -38,  angle: 0,
+      { name: "Insel-Van",      type: "van",     color: 0x4ecb71, x: 197.9, z: -38,  angle: 0,
         tagline: "viel Platz, ruhige Fahrt." }
     ];
     fleet.forEach(function (f) {
@@ -2394,28 +2751,31 @@
         steer: CAR_TYPES[f.type].steer
       });
     });
-    // 41 weitere fahrbare Autos in der ganzen Welt (insgesamt 49).
+    // 47 weitere fahrbare Autos in der ganzen Welt (insgesamt 55).
     // Namen/Farben/Typen werden aus eigenen Listen kombiniert.
     var extraSpots = [
-      [34.8, -45, 0], [-64.8, 15, Math.PI], [64.8, -30, 0], [-34.8, 68, Math.PI],
-      [93.2, -150, Math.PI], [93.2, -105, Math.PI], [93.2, 15, Math.PI], [93.2, 125, Math.PI],
-      [93.2, 215, Math.PI], [93.2, 305, Math.PI], [93.2, 382, Math.PI],
-      [-145.4, -118, 0], [-165.4, -152, 0], [-100.4, -165, Math.PI],
-      [63.4, -150, 0], [6.6, -118, Math.PI],
-      [59.6, 152, 0], [24.6, 124, Math.PI], [59.6, 182, 0],
-      [-163.4, 112, 0], [-115.4, 162, Math.PI],
-      [196.6, -43, 0], [217.4, 2, Math.PI], [164.6, -22, 0],
-      [-345.4, -286, 0], [-428, -325.4, Math.PI / 2], [-262, -334.6, -Math.PI / 2],
-      [-15.4, -298, 0], [44.6, -366, Math.PI], [-82, -325.4, Math.PI / 2],
-      [-415.4, -92, 0], [-455.4, 42, Math.PI],
-      [-335.4, 284, 0], [-432, 305.4, Math.PI / 2],
-      [-35.4, 298, 0], [34.6, 362, Math.PI]
+      [36.3, -45, 0], [-66.3, 15, Math.PI], [66.3, -23, 0], [-36.3, 68, Math.PI],
+      [95.4, -150, Math.PI], [95.4, -105, Math.PI], [95.4, 15, Math.PI], [95.4, 125, Math.PI],
+      [95.4, 215, Math.PI], [95.4, 305, Math.PI], [95.4, 382, Math.PI],
+      [-144.6, -118, 0], [-164.6, -152, 0], [-100.4, -165, Math.PI],
+      [62.1, -150, 0], [7.9, -118, Math.PI],
+      [61.3, 152, 0], [26.3, 124, Math.PI], [61.3, 182, 0],
+      [-158, 100, 0], [-112.9, 152, Math.PI],
+      [197.9, -40, 0], [216.1, 2, Math.PI], [165.9, -25, 0],
+      [-343.7, -286, 0], [-428, -323.7, Math.PI / 2], [-262, -336.3, -Math.PI / 2],
+      [-14.1, -298, 0], [45.9, -366, Math.PI], [-82, -323.7, Math.PI / 2],
+      [-414.1, -92, 0], [-451.9, 42, Math.PI],
+      [-333.7, 284, 0], [-432, 303.7, Math.PI / 2],
+      [-34.1, 298, 0], [35.9, 362, Math.PI]
     ];
-    // Sonneninsel + Keys + Rest (zusammen mit oben 49 fahrbare Autos)
+    // Sonneninsel + Keys + neues Gebiet (zusammen 55 fahrbare Autos)
     extraSpots = extraSpots.concat([
-      [440.6, -300, 0], [500.4, -238, Math.PI], [370.6, -262, 0],
-      [360.6, 182, 0], [470.6, 240, Math.PI]
-    ]).slice(0, 41);
+      [441.9, -300, 0], [498.7, -238, Math.PI], [371.9, -256, 0],
+      [360.6, 182, 0], [472, 240, Math.PI],
+      // Version 7: Waldtal, Nord- und Südküste (alle neben der Fahrbahn)
+      [-553.9, -40, 0], [-566.1, 40, Math.PI], [-520, -73.9, Math.PI / 2],
+      [95.4, -462, Math.PI], [95.4, 470, Math.PI], [-180, -492.4, Math.PI / 2]
+    ]).slice(0, 47);
     var nameA = ["Korallen", "Sonnen", "Palmen", "Neon", "Hafen", "Berg", "Strand", "Festival", "Morgen", "Abend"];
     var nameB = ["Blitz", "Welle", "Flitzer", "Cruiser", "Stern", "Pfeil", "Biene", "Wolke", "Fuchs", "Komet"];
     var extraTypes = ["sport", "compact", "taxi", "pickup", "cabrio", "suv", "limo", "van", "sedan"];
@@ -2476,7 +2836,12 @@
       makeRoute([[367.6, -317.4], [502.4, -317.4], [502.4, -202.6], [367.6, -202.6]], true), // Sonneninsel
       makeRoute([[240, -12.4], [362, -192]], false), makeRoute([[362, -198], [240, -17.6]], false),
       makeRoute([[115, 249.4], [318, 229.4], [432, 255.4]], false),
-      makeRoute([[432, 260.6], [318, 234.6], [115, 254.6]], false)
+      makeRoute([[432, 260.6], [318, 234.6], [115, 254.6]], false),
+      makeRoute([[-617.4, -497.4], [85.4, -497.4], [85.4, 497.4], [-617.4, 497.4]], true), // Außenring V7
+      makeRoute([[-622.6, 497], [-622.6, -497]], false),
+      makeRoute([[-557.4, -77.4], [-557.4, 77.4], [-562.6, 77.4], [-562.6, -77.4]], true), // Waldtal
+      makeRoute([[-457, -467.4], [85, -467.4]], false),
+      makeRoute([[85, 472.6], [-457, 472.6]], false)
     ];
     var colors = [0xe84a5f, 0xf2c14e, 0x7a5fd0, 0x4ecb71, 0xf2f2f2, 0x3c78e8,
                   0xff8a3c, 0x9ad1ff, 0xff5f9e, 0x2ec4b6, 0xc0c6d8, 0x8a4fd0];
@@ -2499,6 +2864,9 @@
         s: (slot * 0.37 + rand(0, 0.18)) * route.total,
         speed: cruise, cruise: cruise, stoppedFor: 0, hx: 0, hz: 1, active: true
       };
+      // V7: Kein NPC startet direkt neben dem Spieler-Spawn.
+      var spawnPt = routePoint(route, npc.s);
+      if (Math.hypot(spawnPt.x - 36, spawnPt.z - 30) < 55) npc.s += route.total * 0.45;
       npcCars.push(npc);
       placeNpcCar(npc);
     });
@@ -2512,11 +2880,13 @@
       [[26, 102], [80, 102]], [[62, 100], [62, 180]],
       [[160, -38], [220, -38]], [[186, -55], [186, 25]],
       [[-170, 120], [-170, 185]], [[-100, 168], [-180, 168]],
-      [[-24, -24], [24, -24]], [[81, -100], [81, 60]],
+      [[-24, -24], [24, -24]], [[79.8, -100], [79.8, 60]],
       [[-390, -288], [-310, -288]], [[-70, -318], [50, -318]],
       [[400, -282], [475, -282]], [[435, -330], [435, -205]],
       [[-380, 382], [-300, 382]], [[-90, 318], [45, 318]],
-      [[330, 182], [385, 182]], [[-440, -45], [-405, -45]]
+      [[330, 182], [385, 182]], [[-440, -45], [-405, -45]],
+      [[-553, -120], [-553, 120]], [[-400, -463], [-100, -463]],
+      [[-400, 463], [-100, 463]], [[-610, -200], [-610, 200]]
     ];
     var shirts = [0xffd166, 0x6ee7ff, 0xff8fab, 0x95d5b2, 0xf4f1de, 0xc77dff];
     pedRoutes.forEach(function (r) {
@@ -2648,10 +3018,16 @@
     for (var i = 0; i < driveCars.length; i++) {
       var dc = driveCars[i];
       if (dc === exclude) continue;
+      // V7-Fix: Nur sichtbare Autos kollidieren. Ausgeblendete (Culling)
+      // sind weit weg und dürfen nie als unsichtbares Hindernis wirken.
+      if (dc.mesh.visible === false) continue;
       if (collideVehicle(pos, radius, dc.mesh, dc.angle)) hit = true;
     }
     for (var j = 0; j < npcCars.length; j++) {
       var npc = npcCars[j];
+      // V7-Fix (Hauptursache): Inaktive NPC-Autos (Verkehrsdichte) waren
+      // unsichtbar, standen aber mit Kollision auf der Straße.
+      if (!npc.active || npc.mesh.visible === false) continue;
       if (collideVehicle(pos, radius, npc.mesh, npc.mesh.rotation.y)) hit = true;
     }
     return hit;
@@ -2710,9 +3086,9 @@
     function mz(z) { return S / 2 + (z - target.z) * scale; }
     g.fillStyle = "#1d6fb8"; g.fillRect(0, 0, S, S); // Wasser
     g.fillStyle = "#3e5c46";
-    g.fillRect(mx(-500), mz(-440), 617 * scale, 880 * scale);
+    g.fillRect(mx(-660), mz(-520), 777 * scale, 1040 * scale);
     g.fillStyle = "#e8c98f";
-    g.fillRect(mx(95), mz(-440), 22 * scale, 880 * scale);   // Strand
+    g.fillRect(mx(95), mz(-520), 22 * scale, 1040 * scale);   // Strand
     [ISLAND, ISLAND2].concat(KEYS).forEach(function (isl) {
       g.beginPath();
       g.ellipse(mx(isl.x), mz(isl.z), isl.rx * scale, isl.rz * scale, 0, 0, 7);
@@ -2783,7 +3159,7 @@
   function drawBigMap() {
     var cv = $("bigmap"), g = cv.getContext("2d");
     var W = cv.width, H = cv.height;
-    var minX = -560, maxX = 680, minZ = -490, maxZ = 490;
+    var minX = -740, maxX = 680, minZ = -580, maxZ = 580;
     var scale = Math.min(W / (maxX - minX), H / (maxZ - minZ));
     var ox = (W - (maxX - minX) * scale) / 2;
     var oz = (H - (maxZ - minZ) * scale) / 2;
@@ -2792,7 +3168,10 @@
     g.fillStyle = "#1d6fb8"; g.fillRect(0, 0, W, H);
     // Festland + Distriktflächen
     g.fillStyle = "#4a7a52";
-    g.fillRect(mx(-500), mz(-440), 617 * scale, 880 * scale);
+    g.fillRect(mx(-660), mz(-520), 777 * scale, 1040 * scale);
+    g.fillStyle = "#3f6e46"; g.fillRect(mx(-660), mz(-520), 170 * scale, 1040 * scale); // Waldtal
+    g.fillStyle = "#5d8a58"; g.fillRect(mx(-660), mz(-520), 777 * scale, 82 * scale);   // Nordküste
+    g.fillStyle = "#6a9a52"; g.fillRect(mx(-660), mz(438), 777 * scale, 82 * scale);    // Südküste
     g.fillStyle = "#5d7a68"; g.fillRect(mx(-500), mz(-440), 300 * scale, 210 * scale);
     g.fillStyle = "#7a7f8e"; g.fillRect(mx(-200), mz(-440), 300 * scale, 210 * scale);
     g.fillStyle = "#55884e"; g.fillRect(mx(-500), mz(-230), 170 * scale, 380 * scale);
@@ -2803,7 +3182,7 @@
     g.fillStyle = "#3f9e57"; g.fillRect(mx(-8), mz(-198), 86 * scale, 114 * scale);    // Park
     g.fillStyle = "#8a8f9e"; g.fillRect(mx(-20), mz(88), 122 * scale, 110 * scale);    // Hafen
     g.fillStyle = "#55884e"; g.fillRect(mx(-198), mz(84), 128 * scale, 114 * scale);   // Hügel
-    g.fillStyle = "#e8c98f"; g.fillRect(mx(95), mz(-440), 22 * scale, 880 * scale);    // Strand
+    g.fillStyle = "#e8c98f"; g.fillRect(mx(95), mz(-520), 22 * scale, 1040 * scale);    // Strand
     [ISLAND, ISLAND2].concat(KEYS).forEach(function (isl) {
       g.beginPath();
       g.ellipse(mx(isl.x), mz(isl.z), (isl.rx + 3) * scale, (isl.rz + 3) * scale, 0, 0, 7);
@@ -3481,7 +3860,7 @@
     if (!audio.started) return;
     var now = audio.ctx.currentTime;
     if (!settings.musicOn) audio.nextChord = now + 0.1;
-    var chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7], [164.8, 196, 246.9]];
+    var chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7], [166.3, 196, 246.9]];
     while (settings.musicOn && audio.nextChord < now + 0.4) {
       var chord = chords[audio.chordIdx % chords.length];
       var t = Math.max(audio.nextChord, now);
@@ -3919,10 +4298,23 @@
 
   function applyTraffic() {
     var want = Math.round(npcCars.length * clamp(settings.traffic, 20, 100) / 100);
+    var target = inCar && car ? car.position : (player ? player.position : { x: 36, z: 30 });
     npcCars.forEach(function (npc, i) {
-      npc.active = i < want;
+      var should = i < want;
+      if (should && !npc.active) {
+        // V7: Neu aktivierte Autos erscheinen nur weit weg vom Spieler.
+        var pt = routePoint(npc.route, npc.s);
+        if (Math.hypot(pt.x - target.x, pt.z - target.z) < 110) {
+          npc.s += npc.route.total * 0.5;   // auf die andere Routenhälfte
+          pt = routePoint(npc.route, npc.s);
+          if (Math.hypot(pt.x - target.x, pt.z - target.z) < 110) should = false;
+        }
+        if (should) placeNpcCar(npc);
+      }
+      npc.active = should;
       npc.mesh.visible = npc.active;
     });
+    updateCulling();
   }
   function updateNpcs(dt) {
     npcCars.forEach(function (npc) {
@@ -3961,6 +4353,18 @@
       npc.speed += clamp(target - npc.speed, -accel * dt, accel * dt);
       if (npc.speed < 0.02 && target === 0) npc.speed = 0;
       npc.s += npc.speed * dt;
+      // V7: Am Routenende nicht in Spielernähe zurückteleportieren.
+      // Das Auto wartet am Ende, bis der Spieler weit weg ist.
+      if (!npc.route.loop && npc.s >= npc.route.total) {
+        var startPt = routePoint(npc.route, 0);
+        var pp = inCar ? car.position : player.position;
+        if (Math.hypot(startPt.x - pp.x, startPt.z - pp.z) < 115) {
+          npc.s = npc.route.total - 0.01;
+          npc.speed = 0;
+        } else {
+          npc.s -= npc.route.total;
+        }
+      }
       placeNpcCar(npc);
       npc.mesh.userData.wheels.forEach(function (w) { w.rotation.x += npc.speed * dt / 0.42; });
 
@@ -4040,7 +4444,10 @@
     animTime += dt;
     // Wasser + Wolken bewegen sich immer (auch im Menü hübsch)
     if (water) {
-      water.position.y = -0.3 + Math.sin(animTime * 0.9) * 0.07;
+      // Kleine, begrenzte Bewegung: Basis -0,55 m ± 0,03 m, Wellen
+      // höchstens +0,28 m -> Wasser bleibt immer unter Landniveau (0 m),
+      // auch nach Stunden Spielzeit (reine Sinus-Funktionen, kein Wachstum).
+      water.position.y = -0.55 + Math.sin(animTime * 0.9) * 0.03;
       if (TEX.water) {                      // Wellen-Textur langsam treiben lassen
         TEX.water.offset.x = (animTime * 0.008) % 1;
         TEX.water.offset.y = (animTime * 0.005) % 1;
@@ -4049,8 +4456,8 @@
         var wp = water.geometry.attributes.position;
         for (var wi = 0; wi < wp.count; wi++) {
           var wx = waterBase[wi * 3], wy = waterBase[wi * 3 + 1];
-          wp.array[wi * 3 + 2] = Math.sin(wx * 0.018 + animTime * 1.1) * 0.32 +
-                                 Math.cos(wy * 0.022 + animTime * 0.8) * 0.26;
+          wp.array[wi * 3 + 2] = Math.sin(wx * 0.018 + animTime * 1.1) * 0.16 +
+                                 Math.cos(wy * 0.022 + animTime * 0.8) * 0.12;
         }
         wp.needsUpdate = true;
       }
@@ -4262,6 +4669,11 @@
     textureCount: TEXREG.length, textureClones: TEXCLONES,
     startMission: startMission, setupStoryStage: setupStoryStage,
     isOnLand: isOnLand, districtAt: districtAt,
+    roadClearance: roadClearance, ROAD_SEGMENTS: ROAD_SEGMENTS,
+    buildings: buildings, circleColliders: circleColliders,
+    collide: collide, collideCars: collideCars, updateNpcs: updateNpcs,
+    applyTraffic: applyTraffic, water: water, bounds: BOUNDS,
+    districts: DISTRICTS, checkpoints: CHECKPOINT_SPOTS,
     getState: function () {
       return { money: money, inCar: inCar, carSpeed: carSpeed, started: started,
                dialogOpen: dialogOpen, endingOpen: endingOpen, settingsOpen: settingsOpen,
