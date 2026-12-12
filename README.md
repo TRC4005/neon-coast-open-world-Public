@@ -10,6 +10,42 @@ Küstenwelt bei Sonnenuntergang – mit kompletter Story, 17 Gebieten,
 > Games oder CD Projekt Red**. Alle Orte, Figuren, Autos und die Geschichte
 > sind erfunden.
 
+## Version 8 · Grafik-Overhaul 🎨
+
+Auf dem Startbildschirm steht **„Version 8 · Grafik-Overhaul“** – daran
+erkennst du, dass du die neue Version hast (und keine alte aus dem
+Browser-Cache). Der große **⚙️ Einstellungen-Button oben rechts** ist auf
+dem Startbildschirm und im Spiel immer sichtbar und anklickbar.
+
+Neu in Version 8 – ein großer Grafik-Sprung weg vom flachen Look:
+
+- **Golden-Hour-Licht:** Himmel-Shader mit Farbverlauf und Sonnen-Glow,
+  warmes Sonnenlicht, weiche Schatten, die dem Spieler folgen,
+  atmosphärischer Nebel und sattere Farben (ACES-Tone-Mapping)
+- **Echte Materialien statt Pappe:** Gebäude, Straßen, Autos und
+  Personen nutzen jetzt Licht- und Reflexions-Materialien – nasser
+  Asphalt spiegelt die Sonne, Autolack ist metallisch, Glas spiegelt,
+  Wasser glitzert mit Sonnenbahn und Schaumrand am Strand
+- **Schärfere Texturen:** Fassaden, Straßen und Böden in doppelter
+  Auflösung, Gebäude mit Ladenfronten, Markisen, Klimaanlagen,
+  Gesimsen, Feuerleitern und Dach-Antennen
+- **Mehr Leben in der Stadt:** Bänke, Mülleimer, Hydranten, Hecken,
+  Blumenbeete, Bushaltestellen und Plakatwände – besonders in
+  Downtown und an der Strandpromenade; weiche Kontaktschatten unter
+  Autos, Gebäuden und Bäumen geben allem mehr Tiefe
+- **Sanftere Kamera** näher am Geschehen, das Sichtfeld öffnet sich
+  leicht bei Tempo im Auto
+- **Adaptive Qualität:** Das Spiel misst die FPS und senkt bei
+  Rucklern automatisch Auflösung und Sichtweite (mit Hinweis im Spiel,
+  in den Einstellungen abschaltbar). Neu dort auch: **Post-Effekte**
+  (Vignette/Farb-Grading) an/aus. Standard-Qualität ist jetzt „Hoch“
+
+Ehrlich dazu: Grafik wie in einem AAA-Spiel (GTA 5/Cyberpunk) ist in
+einer einzelnen Browser-Datei nicht möglich – dafür bräuchte es
+gigantische Downloads und eine Spiele-Engine. Version 8 holt dafür das
+Maximum aus dem Browser: stilisiert-modern mit Licht, Schatten,
+Reflexen und Details, ohne dass es ruckelt.
+
 ## Version 7 · Bugfixes & Details 🛠️
 
 Auf dem Startbildschirm steht **„Version 7 · Bugfixes & Details“** –

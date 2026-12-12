@@ -98,8 +98,11 @@
     letter-spacing:.4px; text-shadow:0 1px 5px rgba(0,0,0,.65); }
   #vignette { position:fixed; inset:0; z-index:6; pointer-events:none;
     background:
-      radial-gradient(ellipse at 50% 42%, rgba(255,190,120,0) 48%, rgba(35,8,55,.20) 78%, rgba(12,3,30,.48) 100%),
-      linear-gradient(180deg, rgba(80,35,140,.10), rgba(255,122,80,.08) 62%, rgba(30,8,55,.20)); }
+      radial-gradient(ellipse at 50% 40%, rgba(255,196,130,.10) 0%, rgba(255,190,120,0) 42%, rgba(35,8,55,.24) 78%, rgba(10,2,28,.55) 100%),
+      linear-gradient(180deg, rgba(70,30,150,.14), rgba(255,122,80,.07) 58%, rgba(24,6,50,.26)); }
+  #fpsHint { position:absolute; bottom:22px; left:50%; transform:translateX(-50%) translateY(34px);
+    background:rgba(20,10,45,.62); border:1px solid rgba(110,231,255,.5); padding:5px 14px;
+    border-radius:999px; font-size:13px; font-weight:700; color:#aef3ff; display:none; white-space:nowrap; }
   @media (max-width:640px) {
     #hudSettingsBtn { right:8px; top:8px; min-width:168px; min-height:54px; padding:11px 16px; font-size:16px; }
     #topbar { top:72px; right:10px; }
@@ -133,6 +136,7 @@
   <div id="minimapWrap"><canvas id="minimap" width="336" height="336"></canvas></div>
   <div id="mapLegend"><span class="dot">●</span> Auto zum Fahren &nbsp;<span class="sq">■</span> Verkehr &nbsp;<span class="cp">●</span> Checkpoint &nbsp;<b>M</b> Karte</div>
   <div id="hint"></div>
+  <div id="fpsHint"></div>
   <div id="speed"><div id="carName"></div><span id="speedVal">0</span> <small>km/h</small></div>
   <div id="storyTimer"></div>
   <div id="toast"></div>
@@ -150,7 +154,7 @@
   <div class="panel">
     <h1>NEON COAST</h1>
     <h2>Open World</h2>
-    <div id="versionLabel">Version 7 · Bugfixes &amp; Details</div>
+    <div id="versionLabel">Version 8 · Grafik-Overhaul</div>
     <p>Willkommen in Neon Coast – jetzt als <b>Mega-Open-World mit Story</b>!
        Erkunde eine riesige Küstenwelt mit Downtown, Strand, Hafen, Vorstadt,
        Park, Hügeln, Flughafen, Industriegebiet, Rennstrecke, Feldern,
@@ -160,9 +164,10 @@
        Kapiteln und Ende oder fahre frei zu Checkpoints. Mit <b>M</b> öffnest du
        Karte und Missionen. Der große <b>⚙️ Einstellungen-Button oben rechts</b>
        ist immer sichtbar – dort stellst du Ton, Grafik und Steuerung ein.
-       Neu in Version 7: <b>keine unsichtbaren Hindernisse mehr</b>, keine
-       Palmen auf Straßen, detailliertere Autos, Straßen und Personen
-       und eine noch größere Karte.</p>
+       Neu in Version 8: <b>großer Grafik-Overhaul</b> – Golden-Hour-Licht
+       mit weichen Schatten, Reflexen auf Straßen und Wasser, schärfere
+       Texturen, mehr Details an Gebäuden, Autos und Personen und eine
+       automatische Qualitäts-Anpassung gegen Ruckler.</p>
     <div class="controls">
       <div><b>W A S D</b> Laufen / Fahren</div>
       <div><b>Maus ziehen</b> Kamera drehen</div>
@@ -213,8 +218,10 @@
         <option value="high">Hoch – scharf (Standard)</option></select><output></output></div>
       <div class="setRow"><label>Glow / Neon-Stärke</label><input type="range" id="setGlow" min="0" max="200" step="5"><output id="outGlow"></output></div>
       <div class="setRow"><label>Schatten</label><input type="checkbox" id="setShadows"><output></output></div>
+      <div class="setRow"><label>Post-Effekte (Vignette/Farben)</label><input type="checkbox" id="setPostFx"><output></output></div>
+      <div class="setRow"><label>Adaptive Qualität (Anti-Ruckel)</label><input type="checkbox" id="setAdaptive"><output></output></div>
       <div style="text-align:center"><button class="menubtn" id="fullscreenBtn">⛶ Vollbild an/aus</button></div>
-      <p class="small">Qualität steuert Auflösung, Schatten, Sichtweite und wie viele Objekte gleichzeitig sichtbar sind. Bei Rucklern „Niedrig“ wählen.</p>
+      <p class="small">Qualität steuert Auflösung, Schatten, Sichtweite und wie viele Objekte gleichzeitig sichtbar sind. Adaptive Qualität senkt bei Rucklern automatisch Auflösung und Sichtweite – abschaltbar. Bei schwachen Geräten „Niedrig“ wählen.</p>
     </div>
     <div class="tabpage" id="set-controls">
       <div class="setRow"><label>Mausempfindlichkeit</label><input type="range" id="setMouse" min="30" max="220" step="5"><output id="outMouse"></output></div>
@@ -507,7 +514,7 @@
   var npcCars = [], peds = [];
   var keys = {};
   var started = false, paused = false, mapOpen = false;
-  var camYaw = 0.3, camPitch = 0.34, camDist = 11;
+  var camYaw = 0.3, camPitch = 0.32, camDist = 9.5;
   var playerVelY = 0, jumpY = 0, onGround = true, walkPhase = 0;
   var inCar = false, carSpeed = 0, carAngle = Math.PI;
   var money = 250, health = 100, stars = 0, missionsDone = 0;
@@ -530,12 +537,12 @@
   function storageSet(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
   }
-  var GAME_VERSION = "Version 7 · Bugfixes & Details";
+  var GAME_VERSION = "Version 8 · Grafik-Overhaul";
   var DEFAULT_SETTINGS = {
     master: 90, music: 65, engine: 88, sfx: 92, mute: false, musicOn: true,
-    quality: "medium", textureQuality: "high", glow: 120,
-    fov: 62, traffic: 75, shadows: true,
-    mouse: 100, invertY: false, v6Defaults: true
+    quality: "high", textureQuality: "high", glow: 130,
+    fov: 62, traffic: 75, shadows: true, postFx: true, adaptive: true,
+    mouse: 100, invertY: false, v6Defaults: true, v8Defaults: true
   };
   var settings = {};
   (function loadSettings() {
@@ -555,14 +562,30 @@
       settings.shadows = true;
       settings.v6Defaults = true;
     }
+    // V8-Grafik-Overhaul: einmalig auf die neue, schönere Standard-Grafik
+    // anheben (Adaptive Qualität fängt schwache Geräte ab).
+    if (!saved.v8Defaults) {
+      if (settings.quality === "medium") settings.quality = "high";
+      settings.glow = Math.max(settings.glow || 0, 130);
+      settings.postFx = true;
+      settings.adaptive = true;
+      settings.v8Defaults = true;
+    }
   })();
   function saveSettings() { storageSet("neonCoastSettingsV1", settings); }
   var QUALITY = {
-    low:    { pixel: 1,   shadow: 0,    fogNear: 90,  fogFar: 330, view: 190, label: "Niedrig" },
-    medium: { pixel: 1.65, shadow: 1536, fogNear: 165, fogFar: 640, view: 340, label: "Mittel" },
-    high:   { pixel: 2,   shadow: 2048, fogNear: 210, fogFar: 820, view: 500, label: "Hoch" },
-    ultra:  { pixel: 2,   shadow: 2048, fogNear: 260, fogFar: 1050, view: 700, label: "Ultra" }
+    low:    { pixel: 1,    shadow: 0,    fogNear: 80,  fogFar: 300,  view: 200, label: "Niedrig" },
+    medium: { pixel: 1.75, shadow: 1536, fogNear: 170, fogFar: 720,  view: 390, label: "Mittel" },
+    high:   { pixel: 1.85, shadow: 2048, fogNear: 230, fogFar: 920,  view: 560, label: "Hoch" },
+    ultra:  { pixel: 2,    shadow: 2048, fogNear: 300, fogFar: 1200, view: 780, label: "Ultra" }
   };
+  // Adaptive Qualität (V8): FPS messen, bei Ruckeln Auflösung/Sichtweite
+  // schrittweise senken, bei Luft wieder anheben. In Einstellungen abschaltbar.
+  var adaptLevel = 0, fpsAcc = 0, fpsFrames = 0, fpsTimer = 0, fpsNow = 60, adaptCooldown = 0;
+  var ADAPT_PIXEL = [1, 0.85, 0.7, 0.55];
+  var ADAPT_VIEW = [1, 0.85, 0.72, 0.6];
+  function adaptPixelFactor() { return settings.adaptive ? ADAPT_PIXEL[adaptLevel] : 1; }
+  function adaptViewFactor() { return settings.adaptive ? ADAPT_VIEW[adaptLevel] : 1; }
   function qualityCfg() { return QUALITY[settings.quality] || QUALITY.medium; }
 
   /* ---------------- Gemeinsame Geometrien/Materialien (Performance) ---------------- */
@@ -607,7 +630,10 @@
     };
   }
   function mat(color) {
-    if (!MATCACHE[color]) MATCACHE[color] = new THREE.MeshLambertMaterial({ color: color });
+    // V8: MeshStandardMaterial statt flachem Lambert – echtes Lichtverhalten
+    // mit Glanzkanten, damit Formen plastisch wirken statt wie Pappe.
+    if (!MATCACHE[color]) MATCACHE[color] = new THREE.MeshStandardMaterial({
+      color: color, roughness: 0.82, metalness: 0.04 });
     return MATCACHE[color];
   }
   // Material mit Textur + Farbtönung, Wiederholung rx/ry (quantisiert gecacht,
@@ -621,7 +647,7 @@
       t.repeat.set(rx, ry);
       t.needsUpdate = true;
       TEXCLONES.push(t);
-      TEXMATCACHE[key] = new THREE.MeshLambertMaterial({ map: t, color: color });
+      TEXMATCACHE[key] = new THREE.MeshStandardMaterial({ map: t, color: color, roughness: 0.9, metalness: 0.02 });
     }
     return TEXMATCACHE[key];
   }
@@ -648,6 +674,28 @@
       color: 0x35e0ff, transparent: true, opacity: 0.26, depthWrite: false }), 0.26);
     return underGlowMat;
   }
+  var blobMat = null, blobMatCache = {};
+  function getBlobMat(opacity) {
+    if (!blobMat) blobMat = new THREE.MeshBasicMaterial({
+      map: TEX.blob, transparent: true, depthWrite: false });
+    if (opacity == null) return blobMat;
+    var key = Math.round(opacity * 20);
+    if (!blobMatCache[key]) {
+      blobMatCache[key] = blobMat.clone();
+      blobMatCache[key].opacity = opacity;
+    }
+    return blobMatCache[key];
+  }
+  // Weicher Kontaktschatten als Plane (Fake-AO, V8)
+  function addBlobShadow(parent, x, y, z, sx, sz, opacity) {
+    var m = new THREE.Mesh(GEO.plane, getBlobMat(opacity));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, y, z);
+    m.scale.set(sx, sz, 1);
+    m.renderOrder = 3;
+    parent.add(m);
+    return m;
+  }
   function neonMat(color) {
     if (!NEONCACHE[color]) {
       var m = new THREE.MeshBasicMaterial({ color: color });
@@ -663,7 +711,7 @@
       var s = 0.55 + 0.75 * f;
       g.mat.color.setRGB(g.color.r * s, g.color.g * s, g.color.b * s);
     });
-    facadeMats.forEach(function (m) { m.emissiveIntensity = 0.45 + 0.95 * f; });
+    facadeMats.forEach(function (m) { m.emissiveIntensity = 0.3 + 0.55 * f; });
   }
   function addBox(x, y, z, sx, sy, sz, material, cast, ry) {
     var m = new THREE.Mesh(GEO.box, material);
@@ -787,7 +835,7 @@
   }
   function initTextures() {
     appliedTexQuality = settings.textureQuality;
-    TEX.asphalt = makeTexture(128, 128, function (g, w, h) {
+    TEX.asphalt = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#33363f"; g.fillRect(0, 0, w, h);
       blotches(g, w, h, ["rgba(255,255,255,0.05)", "rgba(0,0,0,0.16)", "rgba(90,100,130,0.12)"], 14, 10, 30);
       speckle(g, w, h, ["rgba(255,255,255,0.16)", "rgba(0,0,0,0.25)", "rgba(180,190,215,0.14)"], 900, 1.5);
@@ -800,7 +848,7 @@
         g.stroke();
       }
     });
-    TEX.sidewalk = makeTexture(128, 128, function (g, w, h) {
+    TEX.sidewalk = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#a49fb2"; g.fillRect(0, 0, w, h);
       blotches(g, w, h, ["rgba(255,255,255,0.07)", "rgba(40,36,60,0.10)"], 10, 12, 30);
       speckle(g, w, h, ["rgba(255,255,255,0.14)", "rgba(30,28,48,0.16)"], 500, 1.4);
@@ -810,7 +858,7 @@
         g.beginPath(); g.moveTo(0, i * h / 2); g.lineTo(w, i * h / 2); g.stroke();
       }
     });
-    TEX.concrete = makeTexture(128, 128, function (g, w, h) {
+    TEX.concrete = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#9aa0aa"; g.fillRect(0, 0, w, h);
       blotches(g, w, h, ["rgba(255,255,255,0.08)", "rgba(30,34,44,0.12)", "rgba(120,110,90,0.10)"], 12, 12, 34);
       speckle(g, w, h, ["rgba(255,255,255,0.13)", "rgba(20,24,34,0.16)"], 650, 1.4);
@@ -818,7 +866,7 @@
       g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();   // Dehnungsfuge
       g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke();
     });
-    TEX.grass = makeTexture(128, 128, function (g, w, h) {
+    TEX.grass = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#c3d2ba"; g.fillRect(0, 0, w, h);    // hell, wird grün getönt
       blotches(g, w, h, ["rgba(90,140,80,0.20)", "rgba(230,240,200,0.16)", "rgba(70,110,70,0.16)"], 16, 10, 30);
       var n = Math.round(1400 * (w * h) / 16384);
@@ -829,7 +877,7 @@
         g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-1.5, 1.5), y - l); g.stroke();
       }
     });
-    TEX.sand = makeTexture(128, 128, function (g, w, h) {
+    TEX.sand = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#ecd3a0"; g.fillRect(0, 0, w, h);
       blotches(g, w, h, ["rgba(255,246,220,0.20)", "rgba(190,150,90,0.14)"], 10, 12, 32);
       speckle(g, w, h, ["rgba(255,252,240,0.35)", "rgba(170,130,80,0.25)", "rgba(210,175,120,0.3)"], 800, 1.3);
@@ -843,7 +891,7 @@
         g.stroke();
       }
     });
-    TEX.field = makeTexture(128, 128, function (g, w, h) {
+    TEX.field = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#e6e2d2"; g.fillRect(0, 0, w, h);    // hell, wird getönt
       for (var i = 0; i < 8; i++) {                       // Ackerreihen
         g.fillStyle = i % 2 ? "rgba(90,80,50,0.20)" : "rgba(255,255,255,0.14)";
@@ -851,7 +899,7 @@
       }
       speckle(g, w, h, ["rgba(80,90,50,0.25)", "rgba(255,250,230,0.25)"], 700, 1.6);
     });
-    TEX.wall = makeTexture(128, 128, function (g, w, h) {
+    TEX.wall = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#f0eadf"; g.fillRect(0, 0, w, h);    // Putz, wird getönt
       blotches(g, w, h, ["rgba(190,175,150,0.16)", "rgba(255,255,255,0.14)"], 10, 12, 34);
       speckle(g, w, h, ["rgba(150,135,110,0.18)", "rgba(255,255,255,0.20)"], 450, 1.3);
@@ -860,7 +908,7 @@
         g.beginPath(); g.moveTo(0, i * h / 4); g.lineTo(w, i * h / 4); g.stroke();
       }
     });
-    TEX.brick = makeTexture(128, 128, function (g, w, h) {
+    TEX.brick = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#d8cfc2"; g.fillRect(0, 0, w, h);    // Fugen
       var bh = h / 10, bw = w / 4;
       for (var r = 0; r < 10; r++) {
@@ -872,7 +920,7 @@
       }
       speckle(g, w, h, ["rgba(90,60,45,0.16)", "rgba(255,240,225,0.14)"], 350, 1.3);
     });
-    TEX.roof = makeTexture(128, 128, function (g, w, h) {
+    TEX.roof = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#e8e2da"; g.fillRect(0, 0, w, h);    // hell, wird getönt
       var rows = 7, rh = h / rows;
       for (var r = 0; r < rows; r++) {
@@ -887,7 +935,7 @@
         }
       }
     });
-    TEX.container = makeTexture(128, 128, function (g, w, h) {
+    TEX.container = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#e9e9ec"; g.fillRect(0, 0, w, h);    // hell, wird getönt
       for (var i = 0; i < 10; i++) {                      // Wellblech-Rippen
         var x = i * w / 10;
@@ -901,7 +949,7 @@
       g.fillStyle = "rgba(40,44,58,0.5)";
       g.fillRect(0, 0, w, h * 0.045); g.fillRect(0, h * 0.955, w, h * 0.045);
     });
-    TEX.metal = makeTexture(128, 128, function (g, w, h) {
+    TEX.metal = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#dfe3e8"; g.fillRect(0, 0, w, h);    // Hallenblech, wird getönt
       for (var i = 0; i < 8; i++) {
         var x = i * w / 8;
@@ -913,7 +961,7 @@
       }
       speckle(g, w, h, ["rgba(90,95,110,0.16)", "rgba(255,255,255,0.14)"], 300, 1.4);
     });
-    TEX.rock = makeTexture(128, 128, function (g, w, h) {
+    TEX.rock = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#c9ccd2"; g.fillRect(0, 0, w, h);    // hell, wird getönt
       blotches(g, w, h, ["rgba(70,78,92,0.26)", "rgba(255,255,255,0.18)", "rgba(110,100,88,0.20)"], 18, 8, 26);
       speckle(g, w, h, ["rgba(50,56,70,0.22)", "rgba(255,255,255,0.20)"], 600, 1.5);
@@ -926,7 +974,7 @@
         g.stroke();
       }
     });
-    TEX.wood = makeTexture(128, 128, function (g, w, h) {
+    TEX.wood = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#e3d3bc"; g.fillRect(0, 0, w, h);    // hell, wird getönt
       var rows = 5, rh = h / rows;
       for (var r = 0; r < rows; r++) {                    // Planken
@@ -946,7 +994,7 @@
         }
       }
     });
-    TEX.leaf = makeTexture(128, 128, function (g, w, h) {
+    TEX.leaf = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#cfe0c4"; g.fillRect(0, 0, w, h);    // hell, wird getönt
       blotches(g, w, h, ["rgba(50,110,55,0.30)", "rgba(245,255,220,0.22)", "rgba(35,85,45,0.26)"], 22, 7, 20);
       speckle(g, w, h, ["rgba(40,100,50,0.35)", "rgba(255,255,235,0.28)"], 900, 2.2);
@@ -961,7 +1009,7 @@
         g.lineTo(x + rand(-4, 4) * w / 64, h); g.stroke();
       }
     });
-    TEX.water = makeTexture(128, 128, function (g, w, h) {
+    TEX.water = makeTexture(256, 256, function (g, w, h) {
       g.fillStyle = "#2a7fc4"; g.fillRect(0, 0, w, h);
       blotches(g, w, h, ["rgba(120,210,255,0.16)", "rgba(10,70,140,0.18)", "rgba(255,190,150,0.10)"], 14, 12, 34);
       g.strokeStyle = "rgba(220,245,255,0.28)"; g.lineWidth = Math.max(1, w / 110);
@@ -1031,6 +1079,55 @@
       g.moveTo(w * 0.55, 0); g.lineTo(w * 0.8, 0); g.lineTo(w * 0.45, h); g.lineTo(w * 0.2, h);
       g.closePath(); g.fill();
     });
+    // Gestreifte Markise für Läden (wird farbig getönt)
+    TEX.awning = makeTexture(128, 64, function (g, w, h) {
+      for (var i = 0; i < 8; i++) {
+        g.fillStyle = i % 2 ? "#f6f2ea" : "#e8e2d4";
+        g.fillRect(i * w / 8, 0, w / 8, h);
+        g.fillStyle = "rgba(0,0,0,0.14)";
+        g.fillRect(i * w / 8, h * 0.82, w / 8, h * 0.18);
+      }
+      speckle(g, w, h, ["rgba(0,0,0,0.08)"], 120, 1.2);
+    });
+    // Plakatwand: Sonnenuntergang + Schrift (original, erfunden)
+    TEX.billboard = makeTexture(256, 128, function (g, w, h) {
+      var grad = g.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#35156f"); grad.addColorStop(0.55, "#c93a8d");
+      grad.addColorStop(1, "#ff8a4d");
+      g.fillStyle = grad; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#ffd98a";
+      g.beginPath(); g.arc(w * 0.78, h * 0.62, h * 0.3, 0, 7); g.fill();
+      g.fillStyle = "rgba(20,8,45,0.85)";
+      for (var i = 0; i < 7; i++) {
+        var bw = w * (0.05 + (i % 3) * 0.02), bh = h * (0.25 + ((i * 37) % 40) / 100);
+        g.fillRect(w * 0.04 + i * w * 0.075, h - bh, bw, bh);
+      }
+      g.fillStyle = "#ffffff";
+      g.font = "900 " + Math.round(h * 0.34) + "px Arial, sans-serif";
+      g.fillText("NEON", w * 0.05, h * 0.38);
+      g.fillStyle = "#ffe66d";
+      g.font = "900 " + Math.round(h * 0.24) + "px Arial, sans-serif";
+      g.fillText("COAST", w * 0.06, h * 0.64);
+      g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = Math.max(2, h / 40);
+      g.strokeRect(3, 3, w - 6, h - 6);
+    });
+    // Weicher Blob-Schatten (Fake-AO unter Autos/Gebäuden/Bäumen)
+    TEX.blob = makeTexture(128, 128, function (g, w, h) {
+      var grad = g.createRadialGradient(w/2, h/2, w*0.05, w/2, h/2, w*0.5);
+      grad.addColorStop(0, "rgba(8,4,20,0.55)");
+      grad.addColorStop(0.65, "rgba(8,4,20,0.32)");
+      grad.addColorStop(1, "rgba(8,4,20,0)");
+      g.fillStyle = grad; g.fillRect(0, 0, w, h);
+    });
+    // Radialer Glow für Sonne/Laternen-Sprites
+    TEX.glowSprite = makeTexture(128, 128, function (g, w, h) {
+      var grad = g.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2);
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.25, "rgba(255,255,255,0.55)");
+      grad.addColorStop(0.6, "rgba(255,255,255,0.16)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = grad; g.fillRect(0, 0, w, h);
+    });
   }
   // Material-Helfer für wiederkehrende Bauteile (gecacht über texMat)
   function wallMat(color) { return texMat(TEX.wall, color, 2, 1); }
@@ -1082,7 +1179,7 @@
     var bases = ["#4a4670", "#624a7d", "#3a5273", "#7d5066", "#446a6e",
                  "#6b5785", "#525478", "#8a6a7d", "#42597a", "#6e7f9c"];
     bases.forEach(function (b) {
-      facadeTexs.push(makeTexture(192, 384, facadePainter(b, rand(0.35, 0.7))));
+      facadeTexs.push(makeTexture(256, 512, facadePainter(b, rand(0.35, 0.7))));
     });
   }
   var FACADECACHE = {};
@@ -1097,9 +1194,10 @@
       t.repeat.set(rx, ry);
       t.needsUpdate = true;
       TEXCLONES.push(t);
-      var m = new THREE.MeshLambertMaterial({
-        map: t, emissive: 0x776688, emissiveMap: t,
-        emissiveIntensity: 0.45 + 0.95 * glowFactor()
+      var m = new THREE.MeshStandardMaterial({
+        map: t, roughness: 0.72, metalness: 0.12,
+        emissive: 0x776688, emissiveMap: t,
+        emissiveIntensity: 0.3 + 0.55 * glowFactor()
       });
       FACADECACHE[key] = m;
       facadeMats.push(m);
@@ -1107,7 +1205,7 @@
     return FACADECACHE[key];
   }
   function roadTexture() {
-    return makeTexture(128, 256, function (g, w, h) {
+    return makeTexture(256, 512, function (g, w, h) {
       g.fillStyle = "#30333d"; g.fillRect(0, 0, w, h);
       blotches(g, w, h, ["rgba(255,255,255,0.05)", "rgba(0,0,0,0.18)", "rgba(90,100,130,0.10)"], 16, 12, 36);
       speckle(g, w, h, ["rgba(255,255,255,0.15)", "rgba(0,0,0,0.26)", "rgba(180,190,215,0.13)"], 1500, 1.5);
@@ -1159,7 +1257,7 @@
     initFacadeMats();
     scene = new THREE.Scene();
     var qc = qualityCfg();
-    scene.fog = new THREE.Fog(0xd97aa5, qc.fogNear, qc.fogFar);
+    scene.fog = new THREE.Fog(0xe08bb0, qc.fogNear, qc.fogFar);
 
     camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.1, 2400);
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -1168,30 +1266,52 @@
     renderer.shadowMap.enabled = settings.shadows && qc.shadow > 0;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if (THREE.ACESFilmicToneMapping !== undefined) renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.3;
     if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.domElement.className = "webgl";
     $("game").appendChild(renderer.domElement);
 
+    // V8: Himmel-Shader mit Farbverlauf + Sonnen-Glow direkt im Shader
+    var sunDir = new THREE.Vector3(0.72, 0.16, -0.42).normalize();
     var sky = new THREE.Mesh(
-      new THREE.SphereGeometry(780, 24, 16),
-      new THREE.MeshBasicMaterial({ map: skyTexture(), side: THREE.BackSide, fog: false })
+      new THREE.SphereGeometry(1500, 32, 18),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide, depthWrite: false, fog: false,
+        uniforms: { sunDir: { value: sunDir } },
+        vertexShader: [
+          "varying vec3 vDir;",
+          "void main(){ vDir = normalize(position);",
+          "  vec4 mv = modelViewMatrix * vec4(position,1.0);",
+          "  gl_Position = projectionMatrix * mv; }"
+        ].join("\n"),
+        fragmentShader: [
+          "varying vec3 vDir; uniform vec3 sunDir;",
+          "void main(){",
+          "  float h = clamp(vDir.y, -0.08, 1.0);",
+          "  vec3 zen = vec3(0.07,0.05,0.28);",
+          "  vec3 mid = vec3(0.38,0.14,0.52);",
+          "  vec3 hor = vec3(0.98,0.42,0.38);",
+          "  vec3 low = vec3(1.0,0.72,0.42);",
+          "  vec3 col = mix(hor, mid, smoothstep(0.02,0.34,h));",
+          "  col = mix(col, zen, smoothstep(0.3,0.85,h));",
+          "  col = mix(low, col, smoothstep(-0.02,0.10,h));",
+          "  float s = max(dot(normalize(vDir), sunDir), 0.0);",
+          "  col += vec3(1.0,0.55,0.28) * pow(s, 6.0) * 0.55;",
+          "  col += vec3(1.0,0.72,0.42) * pow(s, 42.0) * 0.9;",
+          "  col += vec3(1.0,0.92,0.78) * smoothstep(0.9993,0.9997,s) * 2.2;",
+          "  gl_FragColor = vec4(col, 1.0); }"
+        ].join("\n")
+      })
     );
     scene.add(sky);
-    var sun = new THREE.Mesh(new THREE.CircleGeometry(48, 40),
-      new THREE.MeshBasicMaterial({ color: 0xffd98a, fog: false }));
-    sun.position.set(620, 95, -340); sun.lookAt(0, 20, 0);
-    scene.add(sun);
-    var sunGlow = new THREE.Mesh(new THREE.CircleGeometry(92, 40),
-      registerGlow(new THREE.MeshBasicMaterial({ color: 0xff9a5c, transparent: true, opacity: 0.42, fog: false }), 0.42));
-    sunGlow.position.copy(sun.position).multiplyScalar(0.99); sunGlow.lookAt(0, 20, 0);
-    scene.add(sunGlow);
-    var sunHalo = new THREE.Mesh(new THREE.CircleGeometry(150, 40),
-      registerGlow(new THREE.MeshBasicMaterial({ color: 0xff6fae, transparent: true, opacity: 0.16, fog: false }), 0.16));
-    sunHalo.position.copy(sun.position).multiplyScalar(0.985); sunHalo.lookAt(0, 20, 0);
-    scene.add(sunHalo);
-    sky.userData.noCull = true; sun.userData.noCull = true; sunGlow.userData.noCull = true;
-    sunHalo.userData.noCull = true;
+    // Großer weicher Sonnen-Glow als Sprite (Lens-Flare-Gefühl)
+    var sunSprite = new THREE.Sprite(registerGlow(new THREE.SpriteMaterial({
+      map: TEX.glowSprite, color: 0xffb37a, transparent: true, opacity: 0.85,
+      depthWrite: false, fog: false }), 0.85));
+    sunSprite.position.copy(sunDir).multiplyScalar(1250);
+    sunSprite.scale.set(620, 620, 1);
+    scene.add(sunSprite);
+    sky.userData.noCull = true; sunSprite.userData.noCull = true;
     // Sterne + Wolken für mehr Himmel-Tiefe
     var starGeo = new THREE.BufferGeometry();
     var starPos = [];
@@ -1206,8 +1326,9 @@
     scene.add(starsPts);
     for (var ci = 0; ci < 20; ci++) {
       var cloud = new THREE.Group();
-      var cm = new THREE.MeshLambertMaterial({ color: pick([0xffd9ec, 0xffc4a3, 0xe8dcff]), transparent: true, opacity: 0.82 });
-      for (var cj = 0; cj < 4; cj++) {
+      var cm = new THREE.MeshStandardMaterial({ color: pick([0xffd9ec, 0xffc4a3, 0xe8dcff]),
+        emissive: 0xff9a7a, emissiveIntensity: 0.28, roughness: 1, transparent: true, opacity: 0.85 });
+      for (var cj = 0; cj < 6; cj++) {
         var puff = new THREE.Mesh(GEO.sphere, cm);
         puff.position.set(cj * 9 - 13 + rand(-3, 3), rand(-1.5, 1.5), rand(-4, 4));
         puff.scale.set(rand(18, 30), rand(4, 6), rand(10, 15));
@@ -1223,20 +1344,21 @@
     scene.add(headlight);
     scene.add(headlight.target);
 
-    scene.add(new THREE.HemisphereLight(0xffe0f0, 0x354a78, 1.02));
-    sunLight = new THREE.DirectionalLight(0xffb37a, 1.42);
-    sunLight.position.set(90, 110, -55);
+    scene.add(new THREE.HemisphereLight(0xffd9ec, 0x2e4470, 1.12));
+    sunLight = new THREE.DirectionalLight(0xffa860, 1.72);
+    sunLight.position.set(125, 78, -70);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(Math.max(512, qc.shadow), Math.max(512, qc.shadow));
-    sunLight.shadow.camera.left = -110; sunLight.shadow.camera.right = 110;
-    sunLight.shadow.camera.top = 110; sunLight.shadow.camera.bottom = -110;
-    sunLight.shadow.camera.far = 520;
+    sunLight.shadow.camera.left = -88; sunLight.shadow.camera.right = 88;
+    sunLight.shadow.camera.top = 88; sunLight.shadow.camera.bottom = -88;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 460;
     sunLight.shadow.bias = -0.00035;
     if ("normalBias" in sunLight.shadow) sunLight.shadow.normalBias = 0.035;
     if ("radius" in sunLight.shadow) sunLight.shadow.radius = 4;
     scene.add(sunLight);
     scene.add(sunLight.target);
-    scene.add(new THREE.AmbientLight(0x8a76cc, 0.36));
+    scene.add(new THREE.AmbientLight(0x7a68c8, 0.3));
 
     buildGround();
     buildRoads();
@@ -1251,6 +1373,7 @@
     buildNewAreas();
     buildOuterAreas();
     buildTreesAndLights();
+    buildStreetFurniture();
     buildCheckpoint();
     buildStoryMarker();
     registerCullables();
@@ -1259,7 +1382,8 @@
   function buildGround() {
     // Meer überall unter dem Land
     water = new THREE.Mesh(new THREE.PlaneGeometry(2600, 1900, 44, 30),
-      new THREE.MeshPhongMaterial({ map: TEX.water, color: 0x9fd4ff, shininess: 260, specular: 0xffd2a0, transparent: true, opacity: 0.95 }));
+      new THREE.MeshStandardMaterial({ map: TEX.water, color: 0x8fc8f2,
+        roughness: 0.16, metalness: 0.55, transparent: true, opacity: 0.96 }));
     water.rotation.x = -Math.PI / 2;
     // V7-Fix: Wasser liegt strikt unter dem Land (Land = y 0). Vorher
     // reichten die Vertex-Wellen bis +0,35 m und fluteten die ganze Map.
@@ -1271,6 +1395,26 @@
     if (water.geometry.attributes && water.geometry.attributes.position) {
       waterBase = water.geometry.attributes.position.array.slice();
     }
+
+    // V8: Schaumrand entlang des Strands (x≈100) + Sonnen-Glitzerbahn auf dem Meer
+    var foam = new THREE.Mesh(GEO.plane, new THREE.MeshBasicMaterial({
+      map: TEX.water, color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false }));
+    foam.rotation.x = -Math.PI / 2;
+    foam.position.set(101.5, 0.035, 0);
+    foam.scale.set(5.5, 1040, 1);
+    foam.renderOrder = 2;
+    foam.userData.noCull = true;
+    scene.add(foam);
+    var sunPath = new THREE.Mesh(GEO.plane, registerGlow(new THREE.MeshBasicMaterial({
+      map: TEX.glowSprite, color: 0xffa860, transparent: true, opacity: 0.34,
+      depthWrite: false }), 0.34));
+    sunPath.rotation.x = -Math.PI / 2;
+    sunPath.rotation.z = 0.5;
+    sunPath.position.set(430, -0.18, -190);
+    sunPath.scale.set(210, 640, 1);
+    sunPath.renderOrder = 1;
+    sunPath.userData.noCull = true;
+    scene.add(sunPath);
 
     // Festland-Basis (Mega-Map)
     groundPlane(-271.5, 0, 777, 1040, 0x4a5d52, 0.0);
@@ -1334,8 +1478,8 @@
       tex.repeat.set(1, Math.max(1, Math.round(len / 13)));
       var m = new THREE.Mesh(GEO.plane,
         s.kind === "path" ? texMat(TEX.sand, 0xd8c49a, s.w / 6, len / 6)
-                          // Nasser Asphalt: Sonnen-Specular gibt Straßen Tiefe/Glanz.
-                          : new THREE.MeshPhongMaterial({ map: tex, shininess: 105, specular: 0xffb37a }));
+                          // V8: nasser Asphalt mit echter Sonnen-Reflexion.
+                          : new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0.28 }));
       if (s.kind !== "path") {
         m.material.polygonOffset = true;
         m.material.polygonOffsetFactor = -2;
@@ -1450,6 +1594,60 @@
     scene.add(door);
     addBox(x, 3.45, z + d / 2 + 0.75, Math.min(5.4, w * 0.55), 0.18, 1.6,
       neonMat(pick([0xff4fd8, 0x35e0ff, 0xffe14d])), false);
+    // V8: Erdgeschoss-Ladenfront mit Schaufenstern + gestreifter Markise
+    if (w >= 7 && h >= 5) {
+      var shopGlass = new THREE.Mesh(GEO.box, texMat(TEX.glass, 0xbfd9ff, 4, 1));
+      shopGlass.position.set(x, 1.55, z + d / 2 + 0.07);
+      shopGlass.scale.set(w * 0.86, 2.7, 0.12);
+      scene.add(shopGlass);
+      var awn = new THREE.Mesh(GEO.box,
+        texMat(TEX.awning, pick([0xff5f9e, 0x35a0c8, 0xff8a3c, 0x2e9e5b, 0xffe14d]), 3, 1));
+      awn.position.set(x, 3.25, z + d / 2 + 0.85);
+      awn.scale.set(w * 0.9, 0.09, 1.9);
+      awn.rotation.x = 0.42;
+      awn.castShadow = true;
+      scene.add(awn);
+      // Klimaanlagen-Kästen an der Fassade
+      var acCount = h > 18 ? 3 : 1;
+      for (var aci = 0; aci < acCount; aci++) {
+        addBox(x + rand(-w / 3, w / 3), rand(4.5, Math.max(5.5, h - 3)),
+          z + d / 2 + 0.32, 1.1, 0.8, 0.55, metalMat(0xb8c0cc), false);
+      }
+    }
+    // V8: Gesims-Band unter dem Dach + Fake-AO am Gebäudefuß
+    addBox(x, h - 0.55, z, w + 0.42, 0.5, d + 0.42, concreteMat(0x9a94b5), false);
+    addBlobShadow(scene, x, 0.04, z, w + 9, d + 9, 0.85);
+    // V8: Feuerleiter an hohen Häusern (Plattformen + Geländer, Südseite)
+    if (h > 20 && Math.random() < 0.55) {
+      var feX = x + w * 0.3;
+      for (var fe = 0; fe < 3; fe++) {
+        var feY = 6 + fe * (h - 10) / 3;
+        addBox(feX, feY, z + d / 2 + 0.75, 3.4, 0.14, 1.5, mat(0x2e2e3e), false);
+        addBox(feX, feY + 0.95, z + d / 2 + 1.45, 3.4, 0.09, 0.09, mat(0x2e2e3e), false);
+        addBox(feX - 1.6, feY + 0.5, z + d / 2 + 1.45, 0.09, 1.0, 0.09, mat(0x2e2e3e), false);
+        addBox(feX + 1.6, feY + 0.5, z + d / 2 + 1.45, 0.09, 1.0, 0.09, mat(0x2e2e3e), false);
+      }
+    }
+    // V8: Dach-Details (Antenne mit Blinklicht oder Wasserturm)
+    if (h > 16 && Math.random() < 0.5) {
+      var ant2 = new THREE.Mesh(GEO.cyl, mat(0x33334a));
+      ant2.position.set(x + rand(-w / 4, w / 4), h + 3.4, z + rand(-d / 4, d / 4));
+      ant2.scale.set(0.14, 6.4, 0.14);
+      scene.add(ant2);
+      var blink = new THREE.Mesh(GEO.sphere, neonMat(0xff3355));
+      blink.position.set(ant2.position.x, h + 6.7, ant2.position.z);
+      blink.scale.set(0.42, 0.42, 0.42);
+      scene.add(blink);
+    } else if (h > 14 && Math.random() < 0.4) {
+      var wt = new THREE.Mesh(GEO.cyl, woodMat(0x8a5f3d));
+      wt.position.set(x - w * 0.22, h + 2.6, z - d * 0.18);
+      wt.scale.set(3.2, 3.6, 3.2); wt.castShadow = true;
+      scene.add(wt);
+      var wtRoof = new THREE.Mesh(GEO.cone, roofMat(0x6e4a34));
+      wtRoof.position.set(wt.position.x, h + 5.3, wt.position.z);
+      wtRoof.scale.set(3.9, 1.9, 3.9);
+      scene.add(wtRoof);
+    }
     // Balkonbänder an hohen Häusern
     if (h > 20) {
       for (var bal = 0; bal < 2; bal++) {
@@ -1807,6 +2005,8 @@
       c3.scale.set(2.1, 1.8, 2.1);
       g.add(c3);
     }
+    addBlobShadow(g, 0, 0.05, 0, 5.4, 5.4, 0.8);
+    canopy.castShadow = true; c2.castShadow = true; trunk.castShadow = true;
     g.position.set(x, 0, z);
     g.rotation.y = rand(0, Math.PI * 2);
     g.scale.setScalar(s || 1);
@@ -1845,7 +2045,7 @@
     // Wedel: flache, gebogene Kegel rund um die Krone (geteilte Geometrie)
     if (!frondGeo) frondGeo = new THREE.ConeGeometry(0.5, 1, 6);
     var frondM = texMat(TEX.leaf, 0x2e9e5b, 2, 1);
-    var fronds = 6;
+    var fronds = 9;
     for (var f = 0; f < fronds; f++) {
       var pivot = new THREE.Group();
       pivot.position.set(crownX, crownY, crownZ);
@@ -1857,6 +2057,8 @@
       pivot.add(frond);
       g.add(pivot);
     }
+    addBlobShadow(g, 0, 0.05, 0, 4.4, 4.4, 0.75);
+    t1.castShadow = true; t2.castShadow = true;
     g.position.set(x, 0, z);
     g.scale.setScalar(s || rand(0.85, 1.25));
     g.userData.cullFactor = 0.9;
@@ -1880,8 +2082,10 @@
     var bulb = new THREE.Mesh(GEO.sphere, neonMat(0xffd98a));
     bulb.position.set(0, 5.32, 1.12); bulb.scale.set(0.62, 0.62, 0.62);
     g.add(bulb);
-    var halo = new THREE.Mesh(GEO.sphere, getHaloMat());
-    halo.position.copy(bulb.position); halo.scale.set(3.4, 3.4, 3.4);
+    var halo = new THREE.Sprite(registerGlow(new THREE.SpriteMaterial({
+      map: TEX.glowSprite, color: 0xffd98a, transparent: true, opacity: 0.75,
+      depthWrite: false }), 0.75));
+    halo.position.copy(bulb.position); halo.scale.set(4.6, 4.6, 1);
     g.add(halo);
     var cone = new THREE.Mesh(GEO.cone, getHaloMat());
     cone.position.set(0, 2.65, 1.12); cone.scale.set(5.2, 5.3, 5.2);
@@ -1891,6 +2095,151 @@
     g.userData.cullFactor = 0.82;
     scene.add(g);
     return g;
+  }
+
+
+  /* V8: Straßenmöbel für Downtown/Strand/Spawn – Bänke, Mülleimer,
+     Hydranten, Hecken, Blumenbeete, Bushaltestellen, Plakatwände.
+     Alles mit findClearSpot neben (nie auf) der Fahrbahn. */
+  function furnitureGroup(x, z, margin) {
+    var spot = findClearSpot(x, z, margin || 1.2, 14);
+    if (!spot) return null;
+    var g = new THREE.Group();
+    g.position.set(spot.x, 0, spot.z);
+    g.userData.cullFactor = 0.72;
+    scene.add(g);
+    return g;
+  }
+  function makeBench(x, z, ry) {
+    var g = furnitureGroup(x, z, 1.3); if (!g) return;
+    g.rotation.y = ry || 0;
+    var woodM = woodMat(0x9a6a45), ironM = mat(0x2e2e3e);
+    [-0.16, 0.16].forEach(function (dz) {
+      var slat = new THREE.Mesh(GEO.box, woodM);
+      slat.position.set(0, 0.52, dz); slat.scale.set(2.1, 0.09, 0.26);
+      slat.castShadow = true; g.add(slat);
+    });
+    [0.86, 1.12].forEach(function (y) {
+      var back = new THREE.Mesh(GEO.box, woodM);
+      back.position.set(0, y, -0.34); back.scale.set(2.1, 0.2, 0.08);
+      back.rotation.x = -0.16; g.add(back);
+    });
+    [-0.9, 0.9].forEach(function (dx) {
+      var leg = new THREE.Mesh(GEO.box, ironM);
+      leg.position.set(dx, 0.26, 0); leg.scale.set(0.12, 0.52, 0.62); g.add(leg);
+      var post = new THREE.Mesh(GEO.box, ironM);
+      post.position.set(dx, 0.8, -0.36); post.scale.set(0.12, 0.85, 0.1); g.add(post);
+    });
+    addBlobShadow(g, 0, 0.05, 0, 2.9, 1.6, 0.7);
+    var rot = Math.abs(Math.sin(ry || 0)) > 0.7;
+    addCollider(g.position.x, g.position.z, rot ? 0.8 : 2.2, rot ? 2.2 : 0.8);
+  }
+  function makeBin(x, z) {
+    var g = furnitureGroup(x, z, 0.9); if (!g) return;
+    var body = new THREE.Mesh(GEO.cyl, metalMat(0x2e7d5b));
+    body.position.y = 0.45; body.scale.set(0.72, 0.9, 0.72); body.castShadow = true; g.add(body);
+    var rim = new THREE.Mesh(GEO.cyl, mat(0x22222e));
+    rim.position.y = 0.93; rim.scale.set(0.8, 0.12, 0.8); g.add(rim);
+    addBlobShadow(g, 0, 0.05, 0, 1.3, 1.3, 0.7);
+  }
+  function makeHydrant(x, z) {
+    var g = furnitureGroup(x, z, 0.9); if (!g) return;
+    var red = mat(0xd8342c);
+    var body = new THREE.Mesh(GEO.cyl, red);
+    body.position.y = 0.38; body.scale.set(0.44, 0.76, 0.44); body.castShadow = true; g.add(body);
+    var top = new THREE.Mesh(GEO.sphere, red);
+    top.position.y = 0.82; top.scale.set(0.44, 0.36, 0.44); g.add(top);
+    [-1, 1].forEach(function (sd) {
+      var cap = new THREE.Mesh(GEO.cyl, mat(0xf2f2f2));
+      cap.position.set(sd * 0.3, 0.55, 0); cap.scale.set(0.2, 0.22, 0.2);
+      cap.rotation.z = Math.PI / 2; g.add(cap);
+    });
+    addBlobShadow(g, 0, 0.05, 0, 1.1, 1.1, 0.7);
+    circleColliders.push({ x: g.position.x, z: g.position.z, r: 0.42 });
+  }
+  function makePlanter(x, z, ry) {
+    var g = furnitureGroup(x, z, 1.6); if (!g) return;
+    g.rotation.y = ry || 0;
+    var box = new THREE.Mesh(GEO.box, concreteMat(0xa8a2bd));
+    box.position.y = 0.32; box.scale.set(3.2, 0.64, 1.1); box.castShadow = true; g.add(box);
+    var hedge = new THREE.Mesh(GEO.sphere, texMat(TEX.leaf, 0x2e8f57, 3, 1));
+    hedge.position.y = 0.95; hedge.scale.set(3.1, 0.95, 1.0); hedge.castShadow = true; g.add(hedge);
+    var flowerCols = [0xff5f9e, 0xffd166, 0xff7a3c, 0xffffff, 0xff4fd8];
+    for (var i = 0; i < 9; i++) {
+      var fl = new THREE.Mesh(GEO.sphere, mat(pick(flowerCols)));
+      fl.position.set(rand(-1.4, 1.4), rand(1.05, 1.32), rand(-0.38, 0.38));
+      fl.scale.set(0.2, 0.2, 0.2); g.add(fl);
+    }
+    addBlobShadow(g, 0, 0.05, 0, 4.0, 1.9, 0.7);
+    var rot = Math.abs(Math.sin(ry || 0)) > 0.7;
+    addCollider(g.position.x, g.position.z, rot ? 1.2 : 3.3, rot ? 3.3 : 1.2);
+  }
+  function makeBusStop(x, z, ry) {
+    var g = furnitureGroup(x, z, 1.8); if (!g) return;
+    g.rotation.y = ry || 0;
+    var ironM = mat(0x2e2e3e);
+    [-1.9, 1.9].forEach(function (dx) {
+      var post = new THREE.Mesh(GEO.cyl, ironM);
+      post.position.set(dx, 1.3, -0.55); post.scale.set(0.14, 2.6, 0.14); g.add(post);
+    });
+    var roof = new THREE.Mesh(GEO.box, metalMat(0x35a0c8));
+    roof.position.set(0, 2.72, 0); roof.scale.set(4.6, 0.14, 1.9);
+    roof.rotation.x = 0.08; roof.castShadow = true; g.add(roof);
+    var backGlass = new THREE.Mesh(GEO.box, texMat(TEX.glass, 0xbfd9ff, 3, 1));
+    backGlass.position.set(0, 1.35, -0.62); backGlass.scale.set(4.2, 2.1, 0.08); g.add(backGlass);
+    var bench = new THREE.Mesh(GEO.box, woodMat(0x9a6a45));
+    bench.position.set(0, 0.55, -0.25); bench.scale.set(3.8, 0.1, 0.55); g.add(bench);
+    var signPole = new THREE.Mesh(GEO.cyl, ironM);
+    signPole.position.set(2.6, 1.6, 0.4); signPole.scale.set(0.11, 3.2, 0.11); g.add(signPole);
+    var sign = new THREE.Mesh(GEO.box, neonMat(0x35e0ff));
+    sign.position.set(2.6, 3.15, 0.4); sign.scale.set(0.85, 0.85, 0.1); g.add(sign);
+    addBlobShadow(g, 0, 0.05, 0, 5.6, 2.8, 0.7);
+    var rot = Math.abs(Math.sin(ry || 0)) > 0.7;
+    addCollider(g.position.x, g.position.z, rot ? 1.4 : 4.6, rot ? 4.6 : 1.4);
+  }
+  function makeBillboard(x, z, ry) {
+    var g = furnitureGroup(x, z, 4.5); if (!g) return;
+    g.rotation.y = ry || 0;
+    [-3.4, 3.4].forEach(function (dx) {
+      var post = new THREE.Mesh(GEO.cyl, mat(0x33334a));
+      post.position.set(dx, 3.2, 0); post.scale.set(0.42, 6.4, 0.42);
+      post.castShadow = true; g.add(post);
+    });
+    var board = new THREE.Mesh(GEO.box, texMat(TEX.billboard, 0xffffff, 1, 1));
+    board.position.y = 8.2; board.scale.set(11, 4.6, 0.35); board.castShadow = true; g.add(board);
+    var frame = new THREE.Mesh(GEO.box, neonMat(0xff4fd8));
+    frame.position.set(0, 10.65, 0); frame.scale.set(11.3, 0.28, 0.4); g.add(frame);
+    addBlobShadow(g, 0, 0.05, 0, 12, 3.4, 0.65);
+  }
+  function buildStreetFurniture() {
+    // Downtown: dicht rund um Spawn (36,30) und die Kreuzungen
+    var spots = [[24, 22], [48, 22], [24, 38], [48, 38], [-24, 22], [6, 52],
+                 [54, -22], [-54, -22], [6, -52], [-24, -38], [66, 52], [-66, 52]];
+    spots.forEach(function (p, i) {
+      makeBench(p[0], p[1], (i % 4) * Math.PI / 2);
+      makeBin(p[0] + 2.2, p[1] + 1.4);
+      if (i % 3 === 0) makeHydrant(p[0] - 2.4, p[1] - 1.2);
+      if (i % 2 === 0) makePlanter(p[0] + 1.5, p[1] - 3.4, (i % 2) * Math.PI / 2);
+    });
+    // Plaza am Brunnen: Blumenbeete im Kreis
+    for (var a = 0; a < 6; a++) {
+      makePlanter(8 + Math.cos(a / 6 * Math.PI * 2) * 7.5,
+                  15 + Math.sin(a / 6 * Math.PI * 2) * 7.5, a * Math.PI / 3);
+    }
+    makeBusStop(80.5, 34, -Math.PI / 2);
+    makeBusStop(80.5, -52, -Math.PI / 2);
+    makeBusStop(-6.5, -52, Math.PI);
+    makeBusStop(52, 6.5, 0);
+    makeBillboard(-72, -40, 0.5);
+    makeBillboard(72, 74, -0.7);
+    makeBillboard(96, -96, -Math.PI / 2);
+    // Strandpromenade: Bänke + Beete mit Blick aufs Meer
+    for (var bz = -150; bz <= 150; bz += 42) {
+      if (Math.abs(bz + 15) < 16) continue;
+      makeBench(97.5, bz, Math.PI / 2);
+      makePlanter(97.5, bz + 14, Math.PI / 2);
+      makeBin(96.2, bz + 5);
+    }
   }
 
   function buildTreesAndLights() {
@@ -1993,8 +2342,8 @@
       chim.position.set(cp[0], 17, cp[1]); chim.scale.set(3.2, 34, 3.2); chim.castShadow = true;
       scene.add(chim);
       for (var sm = 0; sm < 3; sm++) {
-        var puff = new THREE.Mesh(GEO.sphere, new THREE.MeshLambertMaterial({
-          color: 0xf2e8ff, transparent: true, opacity: 0.55 }));
+        var puff = new THREE.Mesh(GEO.sphere, new THREE.MeshStandardMaterial({
+          color: 0xf2e8ff, roughness: 1, transparent: true, opacity: 0.55 }));
         puff.position.set(cp[0] + sm * 2.2, 36 + sm * 3.4, cp[1] + sm * 1.2);
         puff.scale.set(5 + sm * 2.4, 3.4 + sm, 5 + sm * 2.4);
         scene.add(puff);
@@ -2237,7 +2586,7 @@
   }
   function updateCulling() {
     var target = inCar && car ? car.position : (player ? player.position : { x: 0, z: 0 });
-    var view = qualityCfg().view;
+    var view = qualityCfg().view * adaptViewFactor();
     for (var i = 0; i < cullables.length; i++) {
       var c = cullables[i];
       var dx = c.x - target.x, dz = c.z - target.z;
@@ -2325,7 +2674,7 @@
     var g = new THREE.Group();
     var shirtM = texMat(TEX.shirt, shirt, 2, 1);          // V7: Muster-Shirt
     var pantsM = texMat(TEX.denim, pants, 2, 1);          // V7: Jeans-Textur
-    var skinM = new THREE.MeshLambertMaterial({ color: skin });
+    var skinM = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.65, metalness: 0 });
     // Runder Oberkörper: Zylinder + Schulter-Kugel + Hüfte
     var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.4, 0.95, 14), shirtM);
     torso.position.y = 1.25; torso.castShadow = true; g.add(torso);
@@ -2409,6 +2758,11 @@
       g.add(pivot);
       return pivot;
     }
+    addBlobShadow(g, 0, 0.06, 0, 1.5, 1.5, 0.85);
+    if (Math.random() < 0.35) {                            // Sonnenbrille
+      var shades = new THREE.Mesh(GEO.box, mat(0x14141e));
+      shades.position.set(0, 2.14, 0.27); shades.scale.set(0.44, 0.11, 0.06); g.add(shades);
+    }
     var parts = {
       armL: limb(-0.5, 1.64, shirtM, skinM, 0.78, false),
       armR: limb(0.5, 1.64, shirtM, skinM, 0.78, false),
@@ -2464,12 +2818,14 @@
     var spec = CAR_TYPES[type] || CAR_TYPES.sedan;
     var g = new THREE.Group();
     // Lack mit feiner Metallic-Textur, Glas mit Reflex-Textur
-    var paint = new THREE.MeshPhongMaterial({ color: color, map: TEX.paint,
-      shininess: 195, specular: 0xffffff });
-    var glass = new THREE.MeshPhongMaterial({ map: TEX.glass,
-      shininess: 230, specular: 0xe6f4ff });
+    // V8: Metallic-Lack + spiegelndes Glas (Standard-Material)
+    var paint = new THREE.MeshStandardMaterial({ color: color, map: TEX.paint,
+      roughness: 0.32, metalness: 0.55 });
+    var glass = new THREE.MeshStandardMaterial({ map: TEX.glass,
+      roughness: 0.12, metalness: 0.85 });
     var dark = mat(0x22222e);
-    var chrome = new THREE.MeshPhongMaterial({ color: 0xd8dee8, shininess: 160, specular: 0xffffff });
+    var chrome = new THREE.MeshStandardMaterial({ color: 0xd8dee8,
+      roughness: 0.22, metalness: 0.9 });
     function part(geo, material, x, y, z, sx, sy, sz, rx) {
       var m = new THREE.Mesh(geo, material);
       m.position.set(x, y, z);
@@ -2527,7 +2883,7 @@
     if (type === "cabrio") {
       // Offen: runde Sitze + Windschutzscheibe statt Dach
       [-0.45, 0.45].forEach(function (x) {
-        var seatM = new THREE.MeshLambertMaterial({ color: 0x8a4636 });
+        var seatM = new THREE.MeshStandardMaterial({ color: 0x8a4636, roughness: 0.7 });
         part(GEO.box, seatM, x, 0.82, -0.4, 0.62, 0.34, 0.62);
         var back = part(GEO.sphere, seatM, x, 1.12, -0.68, 0.66, 0.85, 0.3);
         back.rotation.x = -0.18;
@@ -2669,7 +3025,17 @@
       part(GEO.sphere, neonMat(0xffffff), s * spec.w * 0.33, spec.bodyY + 0.1,
         spec.l / 2 + 0.24, 0.14, 0.1, 0.06);
     });
+    // V8: weicher Kontaktschatten unter jedem Auto (Fake-AO)
+    addBlobShadow(g, 0, 0.07, 0, spec.w + 1.7, spec.l + 1.9, 0.9);
     if (isDrivable) {
+      // Sichtbarer Scheinwerfer-Lichtkegel nach vorn
+      var beamCone = new THREE.Mesh(GEO.cone, registerGlow(new THREE.MeshBasicMaterial({
+        color: 0xffe9a3, transparent: true, opacity: 0.10, depthWrite: false,
+        side: THREE.DoubleSide }), 0.10));
+      beamCone.position.set(0, 0.62, spec.l / 2 + 4.6);
+      beamCone.scale.set(4.6, 9.5, 2.2);
+      beamCone.rotation.x = -Math.PI / 2 - 0.06;
+      g.add(beamCone);
       // Neon-Unterbodenlicht, damit man fahrbare Autos erkennt
       var under = new THREE.Mesh(new THREE.PlaneGeometry(spec.w + 0.9, spec.l + 0.9),
         getUnderGlowMat());
@@ -3914,7 +4280,7 @@
     }
     applyGlow();
     if (renderer) {
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, qc.pixel));
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, qc.pixel) * adaptPixelFactor());
       var shadowOn = settings.shadows && qc.shadow > 0;
       renderer.shadowMap.enabled = shadowOn;
       if (sunLight) {
@@ -3931,7 +4297,12 @@
         if (scene) scene.traverse(function (o) { if (o.material) o.material.needsUpdate = true; });
       }
     }
-    if (scene && scene.fog) { scene.fog.near = qc.fogNear; scene.fog.far = qc.fogFar; }
+    if (scene && scene.fog) {
+      scene.fog.near = qc.fogNear * adaptViewFactor();
+      scene.fog.far = qc.fogFar * adaptViewFactor();
+    }
+    var vig = $("vignette");
+    if (vig) vig.style.display = settings.postFx ? "block" : "none";
     if (camera) { camera.fov = settings.fov; camera.updateProjectionMatrix(); }
     applyTraffic();
     applyVolumes();
@@ -3954,6 +4325,8 @@
     setVal("setFov", settings.fov); setOut("outFov", settings.fov + "°");
     setVal("setTraffic", settings.traffic); setOut("outTraffic", settings.traffic + "%");
     if ($("setShadows")) $("setShadows").checked = !!settings.shadows;
+    if ($("setPostFx")) $("setPostFx").checked = !!settings.postFx;
+    if ($("setAdaptive")) $("setAdaptive").checked = !!settings.adaptive;
     setVal("setMouse", settings.mouse); setOut("outMouse", settings.mouse + "%");
     if ($("setInvertY")) $("setInvertY").checked = !!settings.invertY;
     var info = $("saveInfo");
@@ -3995,8 +4368,9 @@
     }
     check("setMute", "mute"); check("setMusicOn", "musicOn");
     check("setShadows", "shadows"); check("setInvertY", "invertY");
+    check("setPostFx", "postFx"); check("setAdaptive", "adaptive");
     $("setQuality").addEventListener("change", function () {
-      settings.quality = this.value; applySettings(); menuClick(760);
+      settings.quality = this.value; adaptLevel = 0; applySettings(); menuClick(760);
       toast("🎮 Grafik: " + qualityCfg().label);
     });
     $("setTextureQuality").addEventListener("change", function () {
@@ -4183,7 +4557,7 @@
     currentCar = driveCars[0];
     car = currentCar.mesh;
     carAngle = currentCar.angle;
-    camYaw = 0.3; camPitch = 0.34; camDist = 11;
+    camYaw = 0.3; camPitch = 0.32; camDist = 9.5;
     currentDistrict = districtAt(36, 30);
     placeCheckpoint(true);
     story.stage = 0;
@@ -4426,21 +4800,58 @@
     var cx = tx + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
     var cy = ty + Math.sin(camPitch) * camDist;
     var cz = tz + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
-    var k = Math.min(1, dt * 7);
+    var k = Math.min(1, dt * 5.2);            // V8: sanftere Kamera
     camera.position.x += (cx - camera.position.x) * k;
     camera.position.y += (cy - camera.position.y) * k;
     camera.position.z += (cz - camera.position.z) * k;
     var minY = groundHeight(camera.position.x, camera.position.z) + 1.1;
     if (camera.position.y < minY) camera.position.y = minY;
-    camera.lookAt(tx, ty, tz);
+    // Blick leicht in Fahrtrichtung voraus (mehr Übersicht + Dynamik)
+    var lookX = tx, lookZ = tz;
+    if (inCar) {
+      var ahead = clamp(Math.abs(carSpeed) * 0.22, 0, 7);
+      lookX += Math.sin(carAngle) * ahead;
+      lookZ += Math.cos(carAngle) * ahead;
+    }
+    camera.lookAt(lookX, ty, lookZ);
+    // V8: FOV öffnet sich leicht bei Tempo (Geschwindigkeitsgefühl)
+    var targetFov = settings.fov + (inCar ? clamp(Math.abs(carSpeed) / 42, 0, 1) * 9 : 0);
+    if (Math.abs(camera.fov - targetFov) > 0.02) {
+      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 3.2);
+      camera.updateProjectionMatrix();
+    }
     // Schattenkamera folgt dem Spieler (große Welt, trotzdem scharfe Schatten)
-    sunLight.position.set(tx + 90, 110, tz - 55);
+    sunLight.position.set(tx + 125, 78, tz - 70);
     sunLight.target.position.set(tx, 0, tz);
   }
 
+  function updateAdaptive(rawDt) {
+    if (!started || !settings.adaptive) return;
+    fpsAcc += rawDt; fpsFrames++; fpsTimer += rawDt; adaptCooldown -= rawDt;
+    if (fpsTimer < 2.5) return;
+    fpsNow = fpsFrames / Math.max(0.001, fpsAcc);
+    fpsAcc = 0; fpsFrames = 0; fpsTimer = 0;
+    if (adaptCooldown > 0) return;
+    if (fpsNow < 38 && adaptLevel < 3) {
+      adaptLevel++; adaptCooldown = 4;
+      applySettings();
+      var fh = $("fpsHint");
+      if (fh) {
+        fh.textContent = "⚙️ Adaptive Qualität: Auflösung/Sichtweite gesenkt (" +
+          Math.round(fpsNow) + " FPS) – in Einstellungen abschaltbar";
+        fh.style.display = "block";
+        setTimeout(function () { fh.style.display = "none"; }, 5200);
+      }
+    } else if (fpsNow > 57 && adaptLevel > 0) {
+      adaptLevel--; adaptCooldown = 6;
+      applySettings();
+    }
+  }
   function animate() {
     requestAnimationFrame(animate);
-    var dt = Math.min(clock.getDelta(), 0.05);
+    var rawDt = clock.getDelta();
+    updateAdaptive(Math.min(rawDt, 0.25));
+    var dt = Math.min(rawDt, 0.05);
     animTime += dt;
     // Wasser + Wolken bewegen sich immer (auch im Menü hübsch)
     if (water) {
@@ -4676,6 +5087,7 @@
     districts: DISTRICTS, checkpoints: CHECKPOINT_SPOTS,
     getState: function () {
       return { money: money, inCar: inCar, carSpeed: carSpeed, started: started,
+               fps: Math.round(fpsNow), adaptLevel: adaptLevel,
                dialogOpen: dialogOpen, endingOpen: endingOpen, settingsOpen: settingsOpen,
                mapOpen: mapOpen, currentCarName: currentCar ? currentCar.name : null };
     }
