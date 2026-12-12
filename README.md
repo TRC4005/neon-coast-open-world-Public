@@ -45,12 +45,21 @@ Mit **M** öffnest du das Menü mit drei Reitern oben:
 
 **M** oder **Esc** schließt das Menü. Alles geht mit Maus und Touch.
 
-### ⚙️ Einstellungen mit P oder Esc
+### ⚙️ Einstellungen mit P, Esc oder ⚙️-Button
 
-- **🔊 Ton** – Master-, Musik-, Motor- und Effekt-Lautstärke plus Stumm
+Das Einstellungsmenü öffnest du mit **P** oder **Esc**, über den
+**⚙️-Button auf dem Startbildschirm**, den **⚙️ Einstellungen-Button
+im HUD** (oben links) oder den ⚙️-Touch-Button am Handy.
+
+- **🔊 Ton** – Master-, Musik-, Motor- und Effekt-Lautstärke,
+  **Musik an/aus**, Stumm und ein **„Sound testen“-Button**
+  (Melodie + Motor-Aufheulen). Menü-Klicks und Regler haben
+  Feedback-Töne, alle Lautstärken wirken sofort
 - **🎮 Video / Grafik** – Qualitätsstufe **Niedrig / Mittel / Hoch /
-  Ultra** (Auflösung, Schatten, Sichtweite), Sichtfeld-Regler (FOV),
-  Verkehrsdichte und Vollbild-Button
+  Ultra** (Auflösung, Schatten, Sichtweite), **Texturqualität**
+  (Niedrig / Mittel / Hoch), **Glow-/Neon-Stärke-Regler**,
+  Sichtfeld-Regler (FOV), Verkehrsdichte, Schatten an/aus und
+  Vollbild-Button
 - **🕹️ Steuerung** – Mausempfindlichkeit und Kamera invertieren
 - **💾 Spiel** – Neustart, Story-Fortschritt zurücksetzen (mit
   Rückfrage) und Einstellungen zurücksetzen
@@ -103,10 +112,27 @@ Highway-Ring und drei befahrbaren Dammstraßen über das Meer.
 
 - **Musik, Motor und Effekte** werden komplett per WebAudio im Code
   erzeugt – keine externen Dateien. Der Motor klingt je nach
-  Geschwindigkeit anders, Musik ist eine ruhige Synth-Schleife
+  Geschwindigkeit anders, Musik ist eine ruhige Synth-Schleife.
+  Mit dem **Sound-Test** im Einstellungsmenü hörst du sofort,
+  ob alles gut klingt
+- **Keine flachen Block-Texturen mehr:** Asphalt mit Körnung und
+  Rissen, Gehwegplatten mit Fugen und Bordsteine, Gras mit Halmen,
+  Sand mit Wellenlinien, Gebäudefassaden mit Fensterreihen und
+  beleuchteten Fenstern, Ziegel- und Putzhäuser mit Dachziegeln,
+  Container mit Wellblech, Holzstege mit Planken, Felsen, Acker-
+  reihen und Wasser mit Glitzer-Wellen – alle Texturen werden
+  prozedural per Canvas im Code gemalt (keine externen Bilder)
+  und wiederholen sich passend zur Objektgröße
+- **Weniger blockig:** Autos mit abgeschrägter Kabine und
+  Motorhaube, Felgen, Radkästen, Stoßfängern, Spiegeln und
+  Leuchten an allen Autos; Bäume mit mehrteiliger Krone, Palmen
+  mit gebogenem Stamm und Wedeln, rundere Figuren mit Schuhen,
+  Händen und Caps, Gebäude mit Dachkanten, Vordächern und Balkonen
 - Sonnenuntergang mit Wolken und Sternen, **animiertes Wasser**,
   Neon-Fenster, Straßenlaternen mit Glow, Scheinwerfer am Auto,
-  Schatten nach Qualitätsstufe und Tone Mapping für satte Farben
+  Schatten nach Qualitätsstufe und Tone Mapping für satte Farben.
+  Wie stark Neon und Glow leuchten, stellst du mit dem
+  **Glow-Regler** ein
 - Ruckelt es? Stell in den Einstellungen (**P**) die Qualität auf
   **Niedrig** – dann läuft es auch auf schwächeren Laptops und Handys
 
@@ -166,8 +192,9 @@ Dann im Browser öffnen: <http://localhost:8000>
 - [Three.js](https://threejs.org/) (r128) per CDN – keine Build-Schritte
 - Keine externen Bilder oder Sounds: Texturen werden per Canvas,
   Audio per WebAudio im Code erzeugt
-- Performance: Distanz-Culling, wiederverwendete Geometrien/Materialien,
-  Qualitätsstufen für Auflösung/Schatten/Sichtweite/Verkehr
+- Performance: Distanz-Culling, wiederverwendete Geometrien/Materialien
+  und Texturen, Qualitätsstufen für Auflösung/Schatten/Sichtweite/Verkehr
+  plus eigene Texturqualität (Auflösung + Anisotropie)
 - Spielstand und Einstellungen in `localStorage`
 
 ## Ideen zum Weiterbauen
