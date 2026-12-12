@@ -53,6 +53,33 @@
   #tJump { right: 92px; bottom: 84px; font-size: 15px; }
   #tSprint { right: 18px; bottom: 66px; font-size: 13px; }
   #tMap { right: 18px; top: 128px; font-size: 15px; width: 56px; height: 56px; }
+  .tabs { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:0 0 14px; }
+  .tabbtn { pointer-events:auto; cursor:pointer; border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.10); color:#fff; border-radius:999px; padding:9px 20px; font-size:16px; font-weight:800; }
+  .tabbtn.active { background:linear-gradient(90deg,#ffe66d,#ff7ac8); color:#2a0a3a; border-color:transparent; }
+  .tabpage { display:none; text-align:left; }
+  .tabpage.active { display:block; }
+  .missionItem { display:block; width:100%; text-align:left; margin:8px 0; padding:12px 14px; border-radius:14px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.08); color:#fff; cursor:pointer; font-size:15px; line-height:1.35; }
+  .missionItem.current { border-color:#ffe66d; background:rgba(255,230,109,.16); }
+  .missionItem.done { opacity:.82; }
+  .missionItem.locked { opacity:.45; cursor:not-allowed; }
+  .missionItem b { color:#ffe66d; }
+  .setRow { display:grid; grid-template-columns:190px 1fr 54px; align-items:center; gap:12px; margin:13px 0; font-size:15px; }
+  .setRow label { font-weight:700; color:#ffd9f2; }
+  .setRow output { text-align:right; font-weight:800; color:#aef3ff; }
+  .setRow input[type=range] { width:100%; accent-color:#ff7ac8; }
+  .setRow select { width:100%; padding:9px; border-radius:10px; border:1px solid rgba(255,255,255,.4); background:#241545; color:#fff; font-size:15px; }
+  .setRow input[type=checkbox] { width:22px; height:22px; accent-color:#ff7ac8; justify-self:start; }
+  .menubtn { pointer-events:auto; cursor:pointer; border:0; border-radius:999px; padding:11px 24px; margin:6px 4px; font-size:16px; font-weight:800; color:#2a0a3a; background:linear-gradient(90deg,#aef3ff,#7dff9a); }
+  .menubtn.danger { background:linear-gradient(90deg,#ffb3b3,#ff7a7a); }
+  #dialogOverlay { display:none; z-index:40; align-items:flex-end; background:linear-gradient(180deg,transparent 35%,rgba(8,4,24,.55)); }
+  #dialogPanel { max-width:820px; text-align:left; margin-bottom:34px; }
+  #dialogSpeaker { font-size:20px; font-weight:900; color:#ffe66d; margin-bottom:8px; }
+  #dialogText { font-size:19px; line-height:1.55; color:#fff; min-height:58px; }
+  #dialogHint { font-size:13px; color:#bdb2e8; margin-top:10px; }
+  #endingOverlay { display:none; z-index:45; }
+  #storyTimer { position:absolute; top:58px; left:50%; transform:translateX(-50%); background:rgba(120,20,60,.72); border:1px solid #ffe66d; padding:6px 16px; border-radius:999px; font-size:18px; font-weight:900; display:none; }
+  #tSettings { right:18px; top:196px; font-size:15px; width:56px; height:56px; }
+  @media (max-width:640px) { .setRow { grid-template-columns:118px 1fr 44px; font-size:13px; } #dialogText{font-size:16px;} }
   @media (pointer: coarse) { #touch.on { display: block; } #minimapWrap { width: 118px; height: 118px; } #mapLegend { bottom: 140px; font-size: 10px; } }
   @media (max-width: 640px) {
     .controls { grid-template-columns: 1fr; }
@@ -79,6 +106,7 @@
   <div id="mapLegend"><span class="dot">●</span> Auto zum Fahren &nbsp;<span class="sq">■</span> Verkehr &nbsp;<span class="cp">●</span> Checkpoint &nbsp;<b>M</b> Karte</div>
   <div id="hint"></div>
   <div id="speed"><div id="carName"></div><span id="speedVal">0</span> <small>km/h</small></div>
+  <div id="storyTimer"></div>
   <div id="toast"></div>
 </div>
 
@@ -87,27 +115,29 @@
   <div class="tbtn" id="tLeft">◀</div><div class="tbtn" id="tRight">▶</div>
   <div class="tbtn" id="tE">Auto</div><div class="tbtn" id="tJump">Sprung</div>
   <div class="tbtn" id="tSprint">Sprint</div><div class="tbtn" id="tMap">Karte</div>
+  <div class="tbtn" id="tSettings">⚙️</div>
 </div>
 
 <div class="overlay" id="startOverlay">
   <div class="panel">
     <h1>NEON COAST</h1>
     <h2>Open World</h2>
-    <p>Willkommen in Neon Coast – jetzt mit <b>großer Karte</b>! Erkunde Downtown,
-       den Palmenstrand, den Hafen, die Ahorn-Vorstadt, den Sonnenpark, die Grünen
-       Hügel und die Koralleninsel mit ihrer Brücke. Highways verbinden alle
-       Stadtteile. Erreiche die leuchtenden Checkpoints, um Geld zu verdienen –
-       weite Fahrten bringen mehr. <b>8 Autos</b> stehen in den Stadtteilen bereit,
-       die türkisen Punkte auf der Minimap zeigen sie dir. Mit <b>M</b> öffnest du
-       die große Karte. Aber Vorsicht: Unfälle bringen Fahndungssterne ein.</p>
+    <p>Willkommen in Neon Coast – jetzt als <b>Mega-Open-World mit Story</b>!
+       Erkunde eine riesige Küstenwelt mit Downtown, Strand, Hafen, Vorstadt,
+       Park, Hügeln, Flughafen, Industriegebiet, Rennstrecke, Feldern,
+       Bergdorf, Koralleninsel, Sonneninsel und Palmen-Keys. Über <b>40 Autos</b>
+       stehen bereit. Spiele die <b>Story „Das Festival der Lichter“</b> mit
+       Kapiteln und Ende oder fahre frei zu Checkpoints. Mit <b>M</b> öffnest du
+       Karte und Missionen, mit <b>P/Esc</b> die Einstellungen.</p>
     <div class="controls">
       <div><b>W A S D</b> Laufen / Fahren</div>
       <div><b>Maus ziehen</b> Kamera drehen</div>
       <div><b>Shift</b> Sprinten</div>
       <div><b>Leertaste</b> Springen</div>
       <div><b>E</b> Nächstes Auto ein-/aussteigen</div>
-      <div><b>M</b> Große Karte</div>
-      <div><b>P / Esc</b> Pause</div>
+      <div><b>M</b> Karte / Missionen / Story</div>
+      <div><b>P / Esc</b> Einstellungen &amp; Pause</div>
+      <div><b>Enter / Klick</b> Dialog weiter</div>
       <div><b>R</b> Neustart</div>
       <div><b>Handy</b> Touch-Buttons</div>
     </div>
@@ -117,20 +147,96 @@
 </div>
 
 <div class="overlay" id="pauseOverlay">
-  <div class="panel">
-    <h1>PAUSE</h1>
-    <p>Verschnaufpause in Neon Coast.</p>
+  <div class="panel" style="max-width:780px">
+    <h1>EINSTELLUNGEN</h1>
+    <h2>Pause · Ton · Video · Steuerung</h2>
+    <div class="tabs" id="settingsTabs">
+      <button class="tabbtn active" data-settab="audio">🔊 Ton</button>
+      <button class="tabbtn" data-settab="video">🎮 Video / Grafik</button>
+      <button class="tabbtn" data-settab="controls">🕹️ Steuerung</button>
+      <button class="tabbtn" data-settab="game">💾 Spiel</button>
+    </div>
+    <div class="tabpage active" id="set-audio">
+      <div class="setRow"><label>Gesamtlautstärke</label><input type="range" id="setMaster" min="0" max="100" step="1"><output id="outMaster"></output></div>
+      <div class="setRow"><label>Musik</label><input type="range" id="setMusic" min="0" max="100" step="1"><output id="outMusic"></output></div>
+      <div class="setRow"><label>Motor</label><input type="range" id="setEngine" min="0" max="100" step="1"><output id="outEngine"></output></div>
+      <div class="setRow"><label>Effekte</label><input type="range" id="setSfx" min="0" max="100" step="1"><output id="outSfx"></output></div>
+      <div class="setRow"><label>Stumm</label><input type="checkbox" id="setMute"><output></output></div>
+    </div>
+    <div class="tabpage" id="set-video">
+      <div class="setRow"><label>Grafikqualität</label><select id="setQuality">
+        <option value="low">Niedrig – schnell</option><option value="medium">Mittel – empfohlen</option>
+        <option value="high">Hoch</option><option value="ultra">Ultra – starker PC</option></select><output></output></div>
+      <div class="setRow"><label>Sichtfeld (FOV)</label><input type="range" id="setFov" min="50" max="90" step="1"><output id="outFov"></output></div>
+      <div class="setRow"><label>Verkehrsdichte</label><input type="range" id="setTraffic" min="20" max="100" step="5"><output id="outTraffic"></output></div>
+      <div class="setRow"><label>Schatten</label><input type="checkbox" id="setShadows"><output></output></div>
+      <div style="text-align:center"><button class="menubtn" id="fullscreenBtn">⛶ Vollbild an/aus</button></div>
+      <p class="small">Qualität steuert Auflösung, Schatten, Sichtweite und wie viele Objekte gleichzeitig sichtbar sind. Bei Rucklern „Niedrig“ wählen.</p>
+    </div>
+    <div class="tabpage" id="set-controls">
+      <div class="setRow"><label>Mausempfindlichkeit</label><input type="range" id="setMouse" min="30" max="220" step="5"><output id="outMouse"></output></div>
+      <div class="setRow"><label>Kamera Y umkehren</label><input type="checkbox" id="setInvertY"><output></output></div>
+      <div class="controls" style="margin-bottom:4px">
+        <div><b>W A S D</b> Laufen / Fahren</div><div><b>E</b> Auto ein-/aussteigen</div>
+        <div><b>M</b> Karte &amp; Missionen</div><div><b>P / Esc</b> Einstellungen</div>
+        <div><b>Shift</b> Sprinten</div><div><b>Leertaste</b> Springen</div>
+        <div><b>Enter</b> Dialog weiter</div><div><b>R</b> Neustart</div>
+      </div>
+    </div>
+    <div class="tabpage" id="set-game">
+      <p id="saveInfo" style="text-align:center"></p>
+      <div style="text-align:center">
+        <button class="menubtn" id="restartBtn">↺ Spiel neu starten</button>
+        <button class="menubtn danger" id="resetStoryBtn">Story-Fortschritt löschen</button>
+        <button class="menubtn danger" id="resetSettingsBtn">Einstellungen zurücksetzen</button>
+      </div>
+      <p class="small">Story-Fortschritt und Einstellungen werden automatisch in diesem Browser gespeichert (localStorage).</p>
+    </div>
     <button class="bigbtn" id="resumeBtn">▶ Weiter spielen</button>
-    <br><br>
-    <button class="bigbtn" id="restartBtn">↺ Neustart</button>
   </div>
 </div>
 
 <div class="overlay" id="mapOverlay">
   <div class="panel" id="mapPanel">
-    <h1>KARTE VON NEON COAST</h1>
-    <canvas id="bigmap" width="920" height="800"></canvas>
-    <button class="bigbtn" id="mapClose">✕ Karte schließen (M)</button>
+    <h1>NEON COAST</h1>
+    <div class="tabs" id="mapTabs">
+      <button class="tabbtn active" data-maptab="map">🗺️ Karte</button>
+      <button class="tabbtn" data-maptab="missions">🎯 Missionen</button>
+      <button class="tabbtn" data-maptab="story">📖 Story</button>
+    </div>
+    <div class="tabpage active" id="maptab-map">
+      <canvas id="bigmap" width="920" height="800"></canvas>
+    </div>
+    <div class="tabpage" id="maptab-missions">
+      <p style="text-align:center">Wähle die aktuelle Mission oder wiederhole eine abgeschlossene. Das Ziel wird als lila Säule in der Welt und auf der Karte markiert.</p>
+      <div id="missionList"></div>
+    </div>
+    <div class="tabpage" id="maptab-story">
+      <div id="storyInfo"></div>
+    </div>
+    <button class="bigbtn" id="mapClose">✕ Schließen (M)</button>
+  </div>
+</div>
+
+<div class="overlay" id="dialogOverlay">
+  <div class="panel" id="dialogPanel">
+    <div id="dialogSpeaker">Mira</div>
+    <div id="dialogText"></div>
+    <button class="bigbtn" id="dialogNext">Weiter ▶</button>
+    <div id="dialogHint">Enter, Leertaste oder Klick = weiter</div>
+  </div>
+</div>
+
+<div class="overlay" id="endingOverlay">
+  <div class="panel">
+    <h1>🎆 ENDE 🎆</h1>
+    <h2>Das Festival der Lichter</h2>
+    <p id="endingText"></p>
+    <p><b>Story abgeschlossen!</b> Neon Coast gehört jetzt dir: Fahre frei weiter,
+       sammle Checkpoints, probiere alle Autos aus und erkunde jeden Winkel der Karte.</p>
+    <button class="bigbtn" id="endingFreeBtn">🌇 Frei weiterspielen</button>
+    <br><br>
+    <button class="menubtn" id="endingReplayBtn">📖 Story noch einmal spielen</button>
   </div>
 </div>
 
@@ -146,10 +252,38 @@
      Keine externen Bilder: Texturen werden per Canvas erzeugt.
      ============================================================ */
 
-  // Weltgrenzen: Festland im Westen, Meer + Koralleninsel im Osten.
-  var BOUNDS = { minX: -198, maxX: 248, minZ: -198, maxZ: 198 };
+  // Weltgrenzen: riesiges Festland, Meer, Koralleninsel, Sonneninsel + Palmen-Keys.
+  // Gesamtfläche ca. 1200 x 940 m (vorher 445 x 395 m). Eine echte 40-fache
+  // Vergrößerung wäre im Browser nicht flüssig spielbar – das hier ist das
+  // Maximum mit Culling + Qualitätsstufen, das noch auf Laptop/Handy läuft.
+  var BOUNDS = { minX: -540, maxX: 660, minZ: -470, maxZ: 470 };
   var ISLAND = { x: 192, z: -15, rx: 57, rz: 54 };
+  var ISLAND2 = { x: 435, z: -265, rx: 138, rz: 98 };
+  var KEYS = [
+    { x: 355, z: 195, rx: 58, rz: 44 },
+    { x: 465, z: 262, rx: 74, rz: 52 },
+    { x: 305, z: 315, rx: 48, rz: 38 }
+  ];
   var BRIDGE = { x1: 104, x2: 148, z: -15, halfW: 6.5, height: 1.5 };
+  // Dammbrücken (flache, befahrbare Straßen übers Wasser)
+  var CAUSEWAYS = [
+    { x1: 238, z1: -15, x2: 365, z2: -195, halfW: 8 },
+    { x1: 112, z1: 252, x2: 318, z2: 232, halfW: 8 },
+    { x1: 318, z1: 232, x2: 435, z2: 258, halfW: 8 }
+  ];
+  function distToSegment(px, pz, x1, z1, x2, z2) {
+    var dx = x2 - x1, dz = z2 - z1;
+    var len2 = dx * dx + dz * dz || 1;
+    var t = clamp(((px - x1) * dx + (pz - z1) * dz) / len2, 0, 1);
+    return Math.hypot(px - (x1 + dx * t), pz - (z1 + dz * t));
+  }
+  function onCauseway(x, z) {
+    for (var i = 0; i < CAUSEWAYS.length; i++) {
+      var c = CAUSEWAYS[i];
+      if (distToSegment(x, z, c.x1, c.z1, c.x2, c.z2) <= c.halfW) return true;
+    }
+    return false;
+  }
 
   // Straßennetz als Segmente {x1,z1,x2,z2,w,kind}
   var ROAD_SEGMENTS = [];
@@ -186,6 +320,32 @@
   road(192, -62, 192, 32, 9);
   // Strandpromenade (nur Fußweg)
   road(99, -192, 99, 192, 4.5, "path");
+  /* ---- Mega-Map: Highway-Ring + neue Gebiete ---- */
+  road(88, -440, 88, -195, 12, "highway"); road(88, 195, 88, 440, 12, "highway");
+  road(-120, -440, -120, -195, 12, "highway"); road(-120, 195, -120, 440, 12, "highway");
+  road(-500, -15, -195, -15, 13, "highway");
+  road(-460, -400, -460, 400, 13, "highway");          // West-Ring
+  road(-460, -400, 88, -400, 13, "highway");           // Nord-Ring
+  road(-460, 400, 88, 400, 13, "highway");             // Süd-Ring
+  road(-300, -400, -300, 400, 11, "highway");          // Mittelachse West
+  road(-460, -260, 88, -260, 11, "highway");           // Nordachse
+  road(-460, 260, 88, 260, 11, "highway");             // Südachse
+  road(-300, -15, -300, -400, 10); road(-300, 15, -300, 400, 10);
+  // Flughafen Nordwest + Industrie Nord
+  road(-460, -330, -180, -330, 10); road(-350, -400, -350, -260, 10);
+  road(-120, -330, 60, -330, 10); road(-20, -400, -20, -260, 9); road(40, -400, 40, -260, 9);
+  // Bergdorf West + Rennstrecke Südwest + Felder Süd
+  road(-460, -60, -360, -60, 9); road(-420, -160, -420, 80, 9);
+  road(-460, 310, -220, 310, 10); road(-340, 260, -340, 400, 10);
+  road(-120, 330, 70, 330, 10); road(-40, 260, -40, 400, 9); road(30, 260, 30, 400, 9);
+  // Dammbrücken + Sonneninsel + Palmen-Keys
+  road(238, -15, 365, -195, 13, "highway");
+  road(112, 252, 318, 232, 13, "highway");
+  road(318, 232, 435, 258, 13, "highway");
+  road(365, -320, 365, -200, 10); road(505, -320, 505, -200, 10);
+  road(365, -320, 505, -320, 10); road(365, -200, 505, -200, 10);
+  road(435, -350, 435, -185, 10); road(330, -265, 545, -265, 10);
+  road(330, 195, 390, 195, 9); road(420, 262, 520, 262, 9); road(465, 215, 465, 310, 9);
 
   var DISTRICTS = [
     { name: "Koralleninsel", icon: "🏝️", x: 192, z: -15 },
@@ -194,12 +354,28 @@
     { name: "Hafen Süd", icon: "⚓", x: 42, z: 150 },
     { name: "Ahorn-Vorstadt", icon: "🏡", x: -140, z: -140 },
     { name: "Sonnenpark", icon: "🌳", x: 35, z: -138 },
-    { name: "Grüne Hügel", icon: "⛰️", x: -140, z: 145 }
+    { name: "Grüne Hügel", icon: "⛰️", x: -140, z: 145 },
+    { name: "Sonneninsel", icon: "🌅", x: 435, z: -265 },
+    { name: "Palmen-Keys", icon: "🥥", x: 410, z: 240 },
+    { name: "Flughafen Nord", icon: "✈️", x: -350, z: -335 },
+    { name: "Industrie Nord", icon: "🏭", x: -20, z: -335 },
+    { name: "Bergdorf", icon: "🏔️", x: -425, z: -40 },
+    { name: "Rennstrecke", icon: "🏎️", x: -340, z: 315 },
+    { name: "Goldene Felder", icon: "🌾", x: -30, z: 335 }
   ];
   function districtAt(x, z) {
     var ix = (x - ISLAND.x) / ISLAND.rx, iz = (z - ISLAND.z) / ISLAND.rz;
     if (ix * ix + iz * iz <= 1.15) return DISTRICTS[0];
     if (x >= 104 && x <= 150 && Math.abs(z - BRIDGE.z) < 14) return DISTRICTS[0];
+    var jx = (x - ISLAND2.x) / ISLAND2.rx, jz = (z - ISLAND2.z) / ISLAND2.rz;
+    if (jx * jx + jz * jz <= 1.2 || (x > 300 && z < -120)) return DISTRICTS[7];
+    if (x > 240 && z > 110) return DISTRICTS[8];
+    if (z < -250 && x < -210) return DISTRICTS[9];
+    if (z < -250 && x >= -210) return DISTRICTS[10];
+    if (x < -350 && z >= -250 && z < 150) return DISTRICTS[11];
+    if (z >= 230 && x < -210) return DISTRICTS[12];
+    if (z >= 230 && x >= -210) return DISTRICTS[13];
+    if (x < -210 && z >= -250 && z < 230) return DISTRICTS[6];
     if (z > 88 && x > -70) return DISTRICTS[3];
     if (x >= 70) return DISTRICTS[2];
     if (x >= -82 && x < 70 && z >= -84 && z <= 84) return DISTRICTS[1];
@@ -209,10 +385,17 @@
     return DISTRICTS[1];
   }
   function isOnLand(x, z) {
-    if (x >= BOUNDS.minX && x <= 117 && z >= BOUNDS.minZ && z <= BOUNDS.maxZ) return true;
+    if (x >= -500 && x <= 117 && z >= -440 && z <= 440) return true;
     var ix = (x - ISLAND.x) / ISLAND.rx, iz = (z - ISLAND.z) / ISLAND.rz;
     if (ix * ix + iz * iz <= 1) return true;
+    var jx = (x - ISLAND2.x) / ISLAND2.rx, jz = (z - ISLAND2.z) / ISLAND2.rz;
+    if (jx * jx + jz * jz <= 1) return true;
+    for (var i = 0; i < KEYS.length; i++) {
+      var kx = (x - KEYS[i].x) / KEYS[i].rx, kz = (z - KEYS[i].z) / KEYS[i].rz;
+      if (kx * kx + kz * kz <= 1) return true;
+    }
     if (x >= BRIDGE.x1 && x <= BRIDGE.x2 && Math.abs(z - BRIDGE.z) <= BRIDGE.halfW) return true;
+    if (onCauseway(x, z)) return true;
     return false;
   }
   function groundHeight(x, z) {
@@ -221,6 +404,7 @@
       if (x > 138) return Math.max(0, (BRIDGE.x2 - x) / 10 * BRIDGE.height);
       return BRIDGE.height;
     }
+    if (onCauseway(x, z)) return 0.35;
     return 0;
   }
 
@@ -237,14 +421,42 @@
   var inCar = false, carSpeed = 0, carAngle = Math.PI;
   var money = 250, health = 100, stars = 0, missionsDone = 0;
   var crashCooldown = 0, starCooldown = 0, toastTimer = 0, waterToastCooldown = 0;
-  var elapsed = 0;
+  var elapsed = 0, animTime = 0;
   var currentDistrict = null;
   var checkpointReward = 125, checkpointDistrict = null;
+  var settingsOpen = false, dialogOpen = false, endingOpen = false;
+  var cullables = [], cullTimer = 0, clouds = [], headlight = null, waterBase = null;
+  var storyMarker = null, storyLight = null, collectibles = [];
 
   var $ = function (id) { return document.getElementById(id); };
   function rand(a, b) { return a + Math.random() * (b - a); }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function storageGet(key) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; }
+    catch (e) { return null; }
+  }
+  function storageSet(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  var DEFAULT_SETTINGS = {
+    master: 80, music: 55, engine: 70, sfx: 80, mute: false,
+    quality: "medium", fov: 62, traffic: 75, shadows: true,
+    mouse: 100, invertY: false
+  };
+  var settings = {};
+  (function loadSettings() {
+    var saved = storageGet("neonCoastSettingsV1") || {};
+    for (var k in DEFAULT_SETTINGS) settings[k] = (k in saved) ? saved[k] : DEFAULT_SETTINGS[k];
+  })();
+  function saveSettings() { storageSet("neonCoastSettingsV1", settings); }
+  var QUALITY = {
+    low:    { pixel: 1,   shadow: 0,    fogNear: 90,  fogFar: 330, view: 190, label: "Niedrig" },
+    medium: { pixel: 1.4, shadow: 1024, fogNear: 140, fogFar: 520, view: 300, label: "Mittel" },
+    high:   { pixel: 1.8, shadow: 2048, fogNear: 190, fogFar: 720, view: 440, label: "Hoch" },
+    ultra:  { pixel: 2,   shadow: 2048, fogNear: 240, fogFar: 950, view: 640, label: "Ultra" }
+  };
+  function qualityCfg() { return QUALITY[settings.quality] || QUALITY.medium; }
 
   /* ---------------- Gemeinsame Geometrien/Materialien (Performance) ---------------- */
   var GEO = null, MATCACHE = {};
@@ -351,14 +563,18 @@
     initShared();
     initFacadeMats();
     scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xd96a8a, 150, 560);
+    var qc = qualityCfg();
+    scene.fog = new THREE.Fog(0xd96a8a, qc.fogNear, qc.fogFar);
 
-    camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1200);
-    renderer = new THREE.WebGLRenderer({ antialias: true });
+    camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.1, 2400);
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(innerWidth, innerHeight);
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
-    renderer.shadowMap.enabled = true;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, qc.pixel));
+    renderer.shadowMap.enabled = settings.shadows && qc.shadow > 0;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.ACESFilmicToneMapping !== undefined) renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.domElement.className = "webgl";
     $("game").appendChild(renderer.domElement);
 
@@ -375,15 +591,46 @@
       new THREE.MeshBasicMaterial({ color: 0xff9a5c, transparent: true, opacity: 0.35, fog: false }));
     sunGlow.position.copy(sun.position).multiplyScalar(0.99); sunGlow.lookAt(0, 20, 0);
     scene.add(sunGlow);
+    sky.userData.noCull = true; sun.userData.noCull = true; sunGlow.userData.noCull = true;
+    // Sterne + Wolken für mehr Himmel-Tiefe
+    var starGeo = new THREE.BufferGeometry();
+    var starPos = [];
+    for (var si = 0; si < 420; si++) {
+      var th = rand(0, Math.PI * 2), ph = rand(0.25, 1.25), rr = 900;
+      starPos.push(Math.cos(th) * Math.cos(ph) * rr, Math.sin(ph) * rr, Math.sin(th) * Math.cos(ph) * rr);
+    }
+    if (starGeo.setAttribute) starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPos, 3));
+    var starsPts = new THREE.Points(starGeo, new THREE.PointsMaterial({
+      color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0.75, fog: false }));
+    starsPts.userData.noCull = true;
+    scene.add(starsPts);
+    for (var ci = 0; ci < 20; ci++) {
+      var cloud = new THREE.Group();
+      var cm = new THREE.MeshLambertMaterial({ color: pick([0xffd9ec, 0xffc4a3, 0xe8dcff]), transparent: true, opacity: 0.82 });
+      for (var cj = 0; cj < 4; cj++) {
+        var puff = new THREE.Mesh(GEO.sphere, cm);
+        puff.position.set(cj * 9 - 13 + rand(-3, 3), rand(-1.5, 1.5), rand(-4, 4));
+        puff.scale.set(rand(18, 30), rand(4, 6), rand(10, 15));
+        cloud.add(puff);
+      }
+      cloud.position.set(rand(-620, 700), rand(95, 150), rand(-560, 560));
+      cloud.userData.noCull = true;
+      clouds.push(cloud);
+      scene.add(cloud);
+    }
+    // Scheinwerfer des gefahrenen Autos (ein Licht, performant)
+    headlight = new THREE.SpotLight(0xfff2b0, 0, 55, 0.62, 0.55, 1.2);
+    scene.add(headlight);
+    scene.add(headlight.target);
 
     scene.add(new THREE.HemisphereLight(0xffc4e0, 0x33406e, 0.85));
     sunLight = new THREE.DirectionalLight(0xffb37a, 1.25);
     sunLight.position.set(90, 110, -55);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(2048, 2048);
-    sunLight.shadow.camera.left = -95; sunLight.shadow.camera.right = 95;
-    sunLight.shadow.camera.top = 95; sunLight.shadow.camera.bottom = -95;
-    sunLight.shadow.camera.far = 420;
+    sunLight.shadow.mapSize.set(Math.max(512, qc.shadow), Math.max(512, qc.shadow));
+    sunLight.shadow.camera.left = -110; sunLight.shadow.camera.right = 110;
+    sunLight.shadow.camera.top = 110; sunLight.shadow.camera.bottom = -110;
+    sunLight.shadow.camera.far = 520;
     scene.add(sunLight);
     scene.add(sunLight.target);
     scene.add(new THREE.AmbientLight(0x6655aa, 0.35));
@@ -398,27 +645,54 @@
     buildGreenHills();
     buildIsland();
     buildBridge();
+    buildNewAreas();
     buildTreesAndLights();
     buildCheckpoint();
+    buildStoryMarker();
+    registerCullables();
   }
 
   function buildGround() {
     // Meer überall unter dem Land
-    water = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1000),
-      new THREE.MeshPhongMaterial({ color: 0x1d6fb8, shininess: 160, specular: 0xffb37a, transparent: true, opacity: 0.94 }));
+    water = new THREE.Mesh(new THREE.PlaneGeometry(2600, 1900, 44, 30),
+      new THREE.MeshPhongMaterial({ color: 0x1d6fb8, shininess: 180, specular: 0xffb37a, transparent: true, opacity: 0.94 }));
     water.rotation.x = -Math.PI / 2;
     water.position.set(60, -0.3, 0);
+    water.userData.noCull = true;
     scene.add(water);
+    if (water.geometry.attributes && water.geometry.attributes.position) {
+      waterBase = water.geometry.attributes.position.array.slice();
+    }
 
-    // Festland-Basis
-    groundPlane(-42, 0, 318, 400, 0x4a5d52, 0.0);
+    // Festland-Basis (Mega-Map)
+    groundPlane(-191, 0, 618, 882, 0x4a5d52, 0.0);
+    groundPlane(-350, -335, 300, 210, 0x5d6a5e, 0.008);   // Flughafen-Umfeld
+    groundPlane(-20, -335, 330, 210, 0x62666e, 0.008);    // Industrie
+    groundPlane(-425, -40, 160, 380, 0x4d7d4a, 0.008);    // Bergdorf
+    groundPlane(-340, 315, 300, 210, 0x55705a, 0.008);    // Rennstrecke
+    groundPlane(-30, 335, 330, 210, 0x7a9e4e, 0.008);     // Felder
     // Distrikt-Farbflächen
     groundPlane(0, 0, 164, 164, 0x565a6e, 0.012);          // Downtown-Pflaster
     groundPlane(-140, -140, 118, 118, 0x55705a, 0.012);    // Vorstadt-Grün
     groundPlane(35, -135, 86, 104, 0x3f8f57, 0.014);       // Sonnenpark
     groundPlane(42, 142, 122, 112, 0x6b6f78, 0.012);       // Hafen-Beton
     groundPlane(-140, 140, 122, 118, 0x4d7d4a, 0.012);     // Grüne Hügel
-    groundPlane(108, 0, 26, 400, 0xe8c98f, 0.02);          // Strand (Sand)
+    groundPlane(108, 0, 26, 882, 0xe8c98f, 0.02);          // Strand (Sand)
+    // Sonneninsel + Palmen-Keys: Sandring + Gras
+    [ISLAND2].concat(KEYS).forEach(function (isl) {
+      var sand = new THREE.Mesh(new THREE.CircleGeometry(1, 40), mat(0xe8c98f));
+      sand.rotation.x = -Math.PI / 2;
+      sand.position.set(isl.x, 0.02, isl.z);
+      sand.scale.set(isl.rx + 5, isl.rz + 5, 1);
+      sand.receiveShadow = true;
+      scene.add(sand);
+      var grass = new THREE.Mesh(new THREE.CircleGeometry(1, 40), mat(0x4d9455));
+      grass.rotation.x = -Math.PI / 2;
+      grass.position.set(isl.x, 0.035, isl.z);
+      grass.scale.set(isl.rx - 7, isl.rz - 7, 1);
+      grass.receiveShadow = true;
+      scene.add(grass);
+    });
     // Insel: Sandring + Gras
     var isand = new THREE.Mesh(new THREE.CircleGeometry(1, 40), mat(0xe8c98f));
     isand.rotation.x = -Math.PI / 2;
@@ -841,6 +1115,311 @@
       var bulb = new THREE.Mesh(GEO.sphere, bulbMat);
       bulb.position.set(p[0], 5.5, p[1]); bulb.scale.set(0.62, 0.62, 0.62);
       scene.add(bulb);
+      var halo = new THREE.Mesh(GEO.sphere, new THREE.MeshBasicMaterial({
+        color: 0xffd98a, transparent: true, opacity: 0.16, depthWrite: false }));
+      halo.position.copy(bulb.position); halo.scale.set(3.2, 3.2, 3.2);
+      scene.add(halo);
+    });
+  }
+
+
+  /* ---------------- Mega-Map: neue Gebiete ---------------- */
+  function buildNewAreas() {
+    // Dammbrücken-Decks mit Geländer
+    CAUSEWAYS.forEach(function (c) {
+      var dx = c.x2 - c.x1, dz = c.z2 - c.z1;
+      var len = Math.hypot(dx, dz);
+      var ang = Math.atan2(dx, dz);
+      var deck = addBox((c.x1 + c.x2) / 2, 0.18, (c.z1 + c.z2) / 2, 15, 0.36, len, mat(0x3a3e4e), false, ang);
+      deck.receiveShadow = true;
+      [-1, 1].forEach(function (side) {
+        var px = Math.cos(ang) * side * 7.2, pz = -Math.sin(ang) * side * 7.2;
+        addBox((c.x1 + c.x2) / 2 + px, 0.95, (c.z1 + c.z2) / 2 + pz, 0.35, 0.35, len,
+          new THREE.MeshBasicMaterial({ color: 0x35e0ff }), false, ang);
+      });
+      for (var t = 0.12; t < 1; t += 0.16) {
+        var px2 = c.x1 + dx * t, pz2 = c.z1 + dz * t;
+        var pillar = new THREE.Mesh(GEO.cyl, mat(0x8a8f9e));
+        pillar.position.set(px2, -0.7, pz2); pillar.scale.set(2.4, 2.6, 2.4);
+        scene.add(pillar);
+      }
+    });
+
+    /* Flughafen Nord */
+    groundPlane(-350, -360, 250, 30, 0x2b2e3a, 0.05);                 // Startbahn
+    for (var rx = -462; rx <= -238; rx += 18) addBox(rx, 0.09, -360, 8, 0.05, 1.1, mat(0xffffff), false);
+    addBox(-350, 5, -302, 64, 10, 20, mat(0xd8e4f2), true);           // Terminal
+    addBox(-350, 10.6, -302, 66, 1.2, 22, mat(0x35a0c8), false);
+    addCollider(-350, -302, 64, 20);
+    for (var wi = 0; wi < 9; wi++) {
+      addBox(-378 + wi * 7, 6.5, -291.7, 4.6, 3.4, 0.25,
+        new THREE.MeshBasicMaterial({ color: 0xbfeaff }), false);
+    }
+    var tower = new THREE.Mesh(GEO.cyl, mat(0xf2f2f2));
+    tower.position.set(-292, 13, -306); tower.scale.set(4.4, 26, 4.4); tower.castShadow = true;
+    scene.add(tower);
+    addBox(-292, 27.5, -306, 9, 4, 9, mat(0x182238), true);
+    circleColliders.push({ x: -292, z: -306, r: 3.4 });
+    [[-438, -306], [-262, -306]].forEach(function (hp) {
+      addBox(hp[0], 5.5, hp[1], 34, 11, 22, mat(0x8a94a8), true);
+      var hroof = new THREE.Mesh(GEO.cyl, mat(0x5a6478));
+      hroof.rotation.z = Math.PI / 2; hroof.rotation.y = Math.PI / 2;
+      hroof.position.set(hp[0], 11, hp[1]); hroof.scale.set(22, 34, 7);
+      scene.add(hroof);
+      addCollider(hp[0], hp[1], 34, 22);
+    });
+    function makePlane(x, z, ry, color) {
+      var g = new THREE.Group();
+      var fus = new THREE.Mesh(GEO.cyl, mat(0xf2f5fa));
+      fus.rotation.z = Math.PI / 2; fus.scale.set(3.4, 30, 3.4); fus.position.y = 3.6;
+      fus.castShadow = true; g.add(fus);
+      var nose = new THREE.Mesh(GEO.sphere, mat(0xf2f5fa));
+      nose.position.set(15, 3.6, 0); nose.scale.set(4.5, 3.4, 3.4); g.add(nose);
+      var wing = new THREE.Mesh(GEO.box, mat(color));
+      wing.scale.set(6, 0.35, 30); wing.position.set(-1, 3.1, 0); wing.castShadow = true; g.add(wing);
+      var tail = new THREE.Mesh(GEO.box, mat(color));
+      tail.scale.set(4.5, 6, 0.4); tail.position.set(-14.5, 6.4, 0); g.add(tail);
+      var stripe = new THREE.Mesh(GEO.box, new THREE.MeshBasicMaterial({ color: color }));
+      stripe.scale.set(24, 0.7, 3.55); stripe.position.set(0, 4.3, 0); g.add(stripe);
+      g.position.set(x, 0, z); g.rotation.y = ry;
+      scene.add(g);
+      circleColliders.push({ x: x, z: z, r: 9 });
+    }
+    makePlane(-415, -338, 0.15, 0xff4fd8);
+    makePlane(-285, -382, -0.1, 0x35e0ff);
+    makePlane(-350, -392, 0.05, 0xffd166);
+
+    /* Industrie Nord */
+    [[-82, -378], [-52, -292], [8, -378], [62, -292], [-82, -292], [62, -378]].forEach(function (wp) {
+      addBox(wp[0], 6, wp[1], 24, 12, 18, mat(pick([0x7a8296, 0x8a7a6e, 0x6e7a8a, 0x9a8a7a])), true);
+      addBox(wp[0], 12.5, wp[1], 25, 1, 19, mat(0x4a4e5e), false);
+      addCollider(wp[0], wp[1], 24, 18);
+    });
+    [[-100, -360], [-64, -356], [24, -360], [76, -352]].forEach(function (cp) {
+      var chim = new THREE.Mesh(GEO.cyl, mat(0xb8543c));
+      chim.position.set(cp[0], 17, cp[1]); chim.scale.set(3.2, 34, 3.2); chim.castShadow = true;
+      scene.add(chim);
+      for (var sm = 0; sm < 3; sm++) {
+        var puff = new THREE.Mesh(GEO.sphere, new THREE.MeshLambertMaterial({
+          color: 0xf2e8ff, transparent: true, opacity: 0.55 }));
+        puff.position.set(cp[0] + sm * 2.2, 36 + sm * 3.4, cp[1] + sm * 1.2);
+        puff.scale.set(5 + sm * 2.4, 3.4 + sm, 5 + sm * 2.4);
+        scene.add(puff);
+      }
+      circleColliders.push({ x: cp[0], z: cp[1], r: 2.4 });
+    });
+    for (var ti = 0; ti < 8; ti++) {
+      var tank = new THREE.Mesh(GEO.cyl, mat(pick([0xd8dee8, 0xffd166, 0x9ad1ff])));
+      tank.position.set(-95 + ti * 21, 4.5, -382 + (ti % 2) * 10);
+      tank.scale.set(7, 9, 7); tank.castShadow = true;
+      scene.add(tank);
+      circleColliders.push({ x: tank.position.x, z: tank.position.z, r: 4 });
+    }
+
+    /* Bergdorf West */
+    [[-478, -150, 46, 34], [-482, -30, 54, 42], [-475, 95, 44, 32], [-445, -205, 38, 28], [-448, 150, 40, 30]].forEach(function (mp) {
+      var peak = new THREE.Mesh(GEO.cone, mat(0x5a6e7a));
+      peak.position.set(mp[0], mp[3] / 2 - 2, mp[1]);
+      peak.scale.set(mp[2] * 2, mp[3], mp[2] * 2);
+      peak.castShadow = true;
+      scene.add(peak);
+      var snow = new THREE.Mesh(GEO.cone, mat(0xffffff));
+      snow.position.set(mp[0], mp[3] - 6, mp[1]);
+      snow.scale.set(mp[2] * 0.62, mp[3] * 0.34, mp[2] * 0.62);
+      scene.add(snow);
+      circleColliders.push({ x: mp[0], z: mp[1], r: mp[2] * 0.78 });
+    });
+    [[-405, -95], [-405, -25], [-438, 28], [-398, 55], [-438, -120]].forEach(function (cab) {
+      addBox(cab[0], 2.2, cab[1], 9, 4.4, 8, mat(0x9a6a45), true);
+      var croof = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), mat(0x6e3a2e));
+      croof.position.set(cab[0], 6.2, cab[1]); croof.rotation.y = Math.PI / 4;
+      croof.scale.set(9.6, 3.6, 8.6); croof.castShadow = true;
+      scene.add(croof);
+      addCollider(cab[0], cab[1], 9, 8);
+    });
+    var mlake = new THREE.Mesh(new THREE.CircleGeometry(1, 26),
+      new THREE.MeshPhongMaterial({ color: 0x2e8fc9, shininess: 150 }));
+    mlake.rotation.x = -Math.PI / 2; mlake.position.set(-392, 0.05, -150); mlake.scale.set(24, 15, 1);
+    scene.add(mlake);
+    circleColliders.push({ x: -392, z: -150, r: 16 });
+
+    /* Rennstrecke Südwest: Ovalkurs */
+    var trackCx = -340, trackCz = 318, trackRx = 88, trackRz = 54;
+    var infield = new THREE.Mesh(new THREE.CircleGeometry(1, 40), mat(0x3f8f57));
+    infield.rotation.x = -Math.PI / 2; infield.position.set(trackCx, 0.03, trackCz);
+    infield.scale.set(trackRx - 8, trackRz - 8, 1); infield.receiveShadow = true;
+    scene.add(infield);
+    for (var ta = 0; ta < Math.PI * 2; ta += Math.PI / 36) {
+      var tx = trackCx + Math.cos(ta) * trackRx;
+      var tz = trackCz + Math.sin(ta) * trackRz;
+      var tang = Math.atan2(-Math.sin(ta) * trackRx, Math.cos(ta) * trackRz);
+      addBox(tx, 0.07, tz, 13, 0.1, 15.5, mat(0x2b2e3a), false, tang);
+      if (Math.round(ta / (Math.PI / 36)) % 2 === 0) {
+        addBox(tx + Math.cos(ta) * 7.4, 0.32, tz + Math.sin(ta) * 7.4, 1.1, 0.55, 3.4,
+          mat(Math.round(ta * 10) % 2 ? 0xe84a5f : 0xffffff), false, tang);
+      }
+    }
+    addBox(trackCx, 4, trackCz + trackRz + 17, 58, 8, 12, mat(0xd8dee8), true);   // Tribüne
+    addBox(trackCx, 9.2, trackCz + trackRz + 17, 60, 1, 14, mat(0xff4fd8), false);
+    addCollider(trackCx, trackCz + trackRz + 17, 58, 12);
+    [-8, 8].forEach(function (off) {
+      addBox(trackCx + off, 5, trackCz - trackRz, 1.2, 10, 1.2, mat(0x33334a), true);
+    });
+    addBox(trackCx, 10.4, trackCz - trackRz, 18, 2.2, 1.2,
+      new THREE.MeshBasicMaterial({ color: 0xffe14d }), false);
+
+    /* Goldene Felder Süd */
+    var fieldCols = [0xd8b84e, 0x8fbf4e, 0xc98a4b, 0x6fae4e, 0xe8d27a];
+    for (var fx = 0; fx < 4; fx++) {
+      for (var fz = 0; fz < 2; fz++) {
+        groundPlane(-145 + fx * 58, 292 + fz * 72, 50, 60, fieldCols[(fx + fz * 2) % fieldCols.length], 0.025);
+      }
+    }
+    [[-150, 292], [58, 368], [-95, 372]].forEach(function (barn) {
+      addBox(barn[0], 3.4, barn[1], 13, 6.8, 10, mat(0xb84a3c), true);
+      var broof = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), mat(0x6e3a2e));
+      broof.position.set(barn[0], 8.6, barn[1]); broof.rotation.y = Math.PI / 4;
+      broof.scale.set(13.6, 4, 10.6); broof.castShadow = true;
+      scene.add(broof);
+      addCollider(barn[0], barn[1], 13, 10);
+    });
+    [[-175, 350], [75, 292], [-10, 382]].forEach(function (wm) {
+      var wt = new THREE.Mesh(GEO.cyl, mat(0xf2f2f2));
+      wt.position.set(wm[0], 13, wm[1]); wt.scale.set(1.5, 26, 1.5); wt.castShadow = true;
+      scene.add(wt);
+      for (var bl = 0; bl < 3; bl++) {
+        var blade = addBox(wm[0], 26, wm[1] + 1.4, 0.7, 11, 0.25, mat(0xd8dee8), false);
+        blade.geometry = GEO.box;
+        blade.rotation.z = bl * Math.PI * 2 / 3;
+        blade.position.x = wm[0] + Math.sin(blade.rotation.z) * 0;
+      }
+      circleColliders.push({ x: wm[0], z: wm[1], r: 1.8 });
+    });
+    for (var hi = 0; hi < 22; hi++) {
+      var hay = new THREE.Mesh(GEO.cyl, mat(0xe8d27a));
+      hay.rotation.z = Math.PI / 2;
+      hay.position.set(rand(-168, 82), 1, rand(272, 392));
+      if (Math.abs(hay.position.z - 330) < 9 || Math.abs(hay.position.x + 40) < 8 || Math.abs(hay.position.x - 30) < 8) continue;
+      hay.scale.set(2, 2.4, 2); hay.castShadow = true;
+      scene.add(hay);
+    }
+
+    /* Sonneninsel: Resort, Marina, Palmen */
+    [[400, -292, 30], [472, -292, 38], [400, -232, 24], [472, -232, 32]].forEach(function (hb) {
+      addBuilding(hb[0], hb[1], 17, 20, hb[2], 0.85);
+    });
+    [[345, -300], [345, -230], [525, -300], [525, -230], [435, -352]].forEach(function (hut) {
+      addBox(hut[0], 2.2, hut[1], 9, 4.4, 8, mat(pick([0xfff2d8, 0xffd8e8, 0xd8f2ff])), true);
+      var hroof2 = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), mat(0xc96a4b));
+      hroof2.position.set(hut[0], 6.1, hut[1]); hroof2.rotation.y = Math.PI / 4;
+      hroof2.scale.set(9.6, 3.6, 8.6); hroof2.castShadow = true;
+      scene.add(hroof2);
+      addCollider(hut[0], hut[1], 9, 8);
+    });
+    for (var pa = 0; pa < Math.PI * 2; pa += 0.34) {
+      var ppx = ISLAND2.x + Math.cos(pa) * (ISLAND2.rx - 9);
+      var ppz = ISLAND2.z + Math.sin(pa) * (ISLAND2.rz - 9);
+      if (Math.abs(ppz + 265) < 10 || Math.abs(ppx - 435) < 10) continue;
+      makePalm(ppx, ppz, rand(1, 1.4));
+    }
+    addBox(552, 0.5, -265, 36, 0.5, 6, mat(0x9a6a45), false);          // Marina-Steg Ost
+    for (var bi = 0; bi < 6; bi++) {
+      var bh = addBox(548 + (bi % 2) * 18, 0.6, -292 + Math.floor(bi / 2) * 26, 4, 1.6, 10,
+        mat(pick([0xf2f2f2, 0x6ee7ff, 0xff8fab])), false);
+      bh.rotation.y = rand(-0.12, 0.12);
+    }
+
+    /* Palmen-Keys: Hütten + Palmen */
+    KEYS.forEach(function (key) {
+      for (var kh = 0; kh < 4; kh++) {
+        var kx2 = key.x + rand(-key.rx * 0.45, key.rx * 0.45);
+        var kz2 = key.z + rand(-key.rz * 0.45, key.rz * 0.45);
+        if (Math.abs(kz2 - key.z) < 8) continue;
+        addBox(kx2, 2, kz2, 7.5, 4, 6.5, mat(pick([0xfff2d8, 0xffd8e8, 0xd8f2ff, 0xe8ffd8])), true);
+        var kroof = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), mat(0xc98a4b));
+        kroof.position.set(kx2, 5.5, kz2); kroof.rotation.y = Math.PI / 4;
+        kroof.scale.set(8.2, 3.2, 7.2); kroof.castShadow = true;
+        scene.add(kroof);
+        addCollider(kx2, kz2, 7.5, 6.5);
+      }
+      for (var ka = 0; ka < Math.PI * 2; ka += 0.5) {
+        makePalm(key.x + Math.cos(ka) * (key.rx - 8), key.z + Math.sin(ka) * (key.rz - 8), rand(0.95, 1.3));
+      }
+    });
+
+    /* Verstreute Bäume + Laternen im neuen Land (sparsam, wird gecullt) */
+    var placedTrees = 0, guard = 0;
+    while (placedTrees < 170 && guard < 900) {
+      guard++;
+      var trx = rand(-495, 105), trz = rand(-435, 435);
+      if (trx > -205 && trx < 120 && trz > -205 && trz < 205) continue;  // Kernstadt schon begrünt
+      var nearRoad = false;
+      for (var ri = 0; ri < ROAD_SEGMENTS.length; ri++) {
+        var rs = ROAD_SEGMENTS[ri];
+        if (distToSegment(trx, trz, rs.x1, rs.z1, rs.x2, rs.z2) < 12) { nearRoad = true; break; }
+      }
+      if (nearRoad) continue;
+      if (Math.hypot(trx + 340, trz - 318) < 105) continue;               // Rennstrecke frei
+      makeTree(trx, trz, rand(0.9, 1.7));
+      placedTrees++;
+    }
+    var poleMat2 = mat(0x33334a);
+    var bulbMat2 = new THREE.MeshBasicMaterial({ color: 0xffd98a });
+    var lampLine = [];
+    for (var ld = -400; ld <= 400; ld += 80) {
+      lampLine.push([-452, ld], [-292, ld + 30], [ld, -392], [ld, 392], [96, ld]);
+    }
+    lampLine.forEach(function (lp) {
+      if (!isOnLand(lp[0], lp[1])) return;
+      var pole = new THREE.Mesh(GEO.cyl, poleMat2);
+      pole.position.set(lp[0], 2.7, lp[1]); pole.scale.set(0.2, 5.4, 0.2);
+      scene.add(pole);
+      var bulb = new THREE.Mesh(GEO.sphere, bulbMat2);
+      bulb.position.set(lp[0], 5.5, lp[1]); bulb.scale.set(0.62, 0.62, 0.62);
+      scene.add(bulb);
+      var halo = new THREE.Mesh(GEO.sphere, new THREE.MeshBasicMaterial({
+        color: 0xffd98a, transparent: true, opacity: 0.15, depthWrite: false }));
+      halo.position.copy(bulb.position); halo.scale.set(3.4, 3.4, 3.4);
+      scene.add(halo);
+    });
+  }
+
+  /* Distanz-Culling: ferne Objekte werden ausgeblendet (Performance) */
+  function registerCullables() {
+    cullables = [];
+    scene.children.forEach(function (obj) {
+      if (!obj || obj.userData.noCull) return;
+      if (obj === checkpoint || obj === headlight || obj === sunLight) return;
+      if (obj.isLight) return;
+      var pos = obj.position || { x: 0, z: 0 };
+      var sc = obj.scale || { x: 1, z: 1 };
+      var radius = Math.max(Math.abs(sc.x || 1), Math.abs(sc.z || 1)) * 0.75;
+      if (radius > 260) return;                    // Boden/Wasser/Himmel immer sichtbar
+      cullables.push({ obj: obj, x: pos.x, z: pos.z, r: radius });
+    });
+  }
+  function updateCulling() {
+    var target = inCar && car ? car.position : (player ? player.position : { x: 0, z: 0 });
+    var view = qualityCfg().view;
+    for (var i = 0; i < cullables.length; i++) {
+      var c = cullables[i];
+      var dx = c.x - target.x, dz = c.z - target.z;
+      var lim = view + c.r;
+      c.obj.visible = (dx * dx + dz * dz) < lim * lim;
+    }
+    driveCars.forEach(function (dc) {
+      if (inCar && dc === currentCar) { dc.mesh.visible = true; return; }
+      var ddx = dc.mesh.position.x - target.x, ddz = dc.mesh.position.z - target.z;
+      dc.mesh.visible = (ddx * ddx + ddz * ddz) < (view + 30) * (view + 30);
+    });
+    npcCars.forEach(function (npc) {
+      if (!npc.active) { npc.mesh.visible = false; return; }
+      var ndx = npc.mesh.position.x - target.x, ndz = npc.mesh.position.z - target.z;
+      npc.mesh.visible = (ndx * ndx + ndz * ndz) < (view + 30) * (view + 30);
+    });
+    peds.forEach(function (ped) {
+      var pdx = ped.mesh.position.x - target.x, pdz = ped.mesh.position.z - target.z;
+      ped.mesh.visible = (pdx * pdx + pdz * pdz) < (view + 20) * (view + 20);
     });
   }
 
@@ -851,7 +1430,11 @@
     { x: 0, z: -60 }, { x: -165, z: -165 }, { x: -95, z: -105 }, { x: 35, z: -92 },
     { x: 68, z: -150 }, { x: -165, z: 178 }, { x: -120, z: 178 }, { x: -188, z: -15 },
     { x: -120, z: -188 }, { x: 222, z: -15 }, { x: 192, z: 18 }, { x: 160, z: -48 },
-    { x: 222, z: 18 }, { x: -30, z: 135 }, { x: 30, z: -135 }
+    { x: 222, z: 18 }, { x: -30, z: 135 }, { x: 30, z: -135 },
+    { x: -350, z: -330 }, { x: -460, z: -400 }, { x: -20, z: -330 }, { x: 88, z: -400 },
+    { x: -425, z: -60 }, { x: -340, z: 264 }, { x: -340, z: 400 }, { x: -30, z: 330 },
+    { x: 88, z: 400 }, { x: 435, z: -265 }, { x: 505, z: -320 }, { x: 365, z: -200 },
+    { x: 355, z: 195 }, { x: 465, z: 262 }, { x: -460, z: 400 }, { x: -300, z: -260 }
   ];
   function buildCheckpoint() {
     checkpoint = new THREE.Group();
@@ -1157,6 +1740,52 @@
         steer: CAR_TYPES[f.type].steer
       });
     });
+    // 41 weitere fahrbare Autos in der ganzen Welt (insgesamt 49).
+    // Namen/Farben/Typen werden aus eigenen Listen kombiniert.
+    var extraSpots = [
+      [34.8, -45, 0], [-64.8, 15, Math.PI], [64.8, -30, 0], [-34.8, 68, Math.PI],
+      [93.2, -150, Math.PI], [93.2, -105, Math.PI], [93.2, 15, Math.PI], [93.2, 125, Math.PI],
+      [93.2, 215, Math.PI], [93.2, 305, Math.PI], [93.2, 382, Math.PI],
+      [-145.4, -118, 0], [-165.4, -152, 0], [-100.4, -165, Math.PI],
+      [63.4, -150, 0], [6.6, -118, Math.PI],
+      [59.6, 152, 0], [24.6, 124, Math.PI], [59.6, 182, 0],
+      [-163.4, 112, 0], [-115.4, 162, Math.PI],
+      [196.6, -43, 0], [217.4, 2, Math.PI], [164.6, -22, 0],
+      [-345.4, -286, 0], [-428, -325.4, Math.PI / 2], [-262, -334.6, -Math.PI / 2],
+      [-15.4, -298, 0], [44.6, -366, Math.PI], [-82, -325.4, Math.PI / 2],
+      [-415.4, -92, 0], [-455.4, 42, Math.PI],
+      [-335.4, 284, 0], [-432, 305.4, Math.PI / 2],
+      [-35.4, 298, 0], [34.6, 362, Math.PI]
+    ];
+    // Sonneninsel + Keys + Rest (zusammen mit oben 49 fahrbare Autos)
+    extraSpots = extraSpots.concat([
+      [440.6, -300, 0], [500.4, -238, Math.PI], [370.6, -262, 0],
+      [360.6, 182, 0], [470.6, 240, Math.PI]
+    ]).slice(0, 41);
+    var nameA = ["Korallen", "Sonnen", "Palmen", "Neon", "Hafen", "Berg", "Strand", "Festival", "Morgen", "Abend"];
+    var nameB = ["Blitz", "Welle", "Flitzer", "Cruiser", "Stern", "Pfeil", "Biene", "Wolke", "Fuchs", "Komet"];
+    var extraTypes = ["sport", "compact", "taxi", "pickup", "cabrio", "suv", "limo", "van", "sedan"];
+    var extraColors = [0xe84a5f, 0x12c2d8, 0xf2c14e, 0x4ecb71, 0xff5f9e, 0x3c78e8,
+                       0xff8a3c, 0x8a4fd0, 0x2ec4b6, 0xf2f2f2, 0x95d5b2, 0xffd166];
+    var extraTags = ["bereit für eine große Runde.", "perfekt für die Küstenstraße.",
+      "gemütlich und zuverlässig.", "macht auf dem Highway Spaß.",
+      "ideal für die nächste Story-Mission.", "klein, wendig, fröhlich."];
+    extraSpots.forEach(function (spot, i) {
+      var type = extraTypes[i % extraTypes.length];
+      var mesh = makeCar(type === "taxi" ? 0xf2c14e : extraColors[i % extraColors.length], true, type);
+      mesh.position.set(spot[0], groundHeight(spot[0], spot[1]), spot[1]);
+      mesh.rotation.y = spot[2];
+      var spec = CAR_TYPES[type];
+      driveCars.push({
+        mesh: mesh,
+        name: nameA[i % nameA.length] + "-" + nameB[Math.floor(i / nameA.length) % nameB.length],
+        type: type, label: spec.label, tagline: extraTags[i % extraTags.length],
+        angle: spot[2], speed: 0, homeX: spot[0], homeZ: spot[1], homeAngle: spot[2],
+        maxSpeed: spec.maxSpeed * rand(0.92, 1.08),
+        accel: spec.accel * rand(0.92, 1.1),
+        steer: spec.steer * rand(0.95, 1.05)
+      });
+    });
     currentCar = driveCars[0];
     car = currentCar.mesh;
     carAngle = currentCar.angle;
@@ -1180,14 +1809,27 @@
       makeRoute([[22.6, 110.6], [85.4, 110.6], [85.4, 162.4], [22.6, 162.4]], true),        // Hafen-Schleife
       makeRoute([[-167.4, -169.4], [-97.6, -169.4], [-97.6, -107.6], [-167.4, -107.6]], true), // Vorstadt
       makeRoute([[162.6, -45.4], [219.4, -45.4], [219.4, 15.4], [162.6, 15.4]], true),      // Insel-Schleife
-      makeRoute([[4.6, -175.4], [65.4, -175.4], [65.4, -94.6], [4.6, -94.6]], true)         // Park-Schleife
+      makeRoute([[4.6, -175.4], [65.4, -175.4], [65.4, -94.6], [4.6, -94.6]], true),        // Park-Schleife
+      makeRoute([[-457.4, -397.4], [85.4, -397.4], [85.4, 397.4], [-457.4, 397.4]], true),  // Highway-Ring
+      makeRoute([[-462.6, 397.4], [-462.6, -397.4]], false),
+      makeRoute([[90.6, 438], [90.6, 198]], false), makeRoute([[85.4, -438], [85.4, -198]], false),
+      makeRoute([[-297.4, -397], [-297.4, 397]], false), makeRoute([[-302.6, 397], [-302.6, -397]], false),
+      makeRoute([[-457, -257.4], [85, -257.4]], false), makeRoute([[85, 262.6], [-457, 262.6]], false),
+      makeRoute([[-455, -327.4], [-185, -327.4]], false),                                   // Flughafen
+      makeRoute([[-115, -332.6], [58, -332.6]], false),                                     // Industrie
+      makeRoute([[-455, 307.4], [-225, 307.4]], false),                                     // Rennstrecke
+      makeRoute([[-115, 332.6], [68, 332.6]], false),                                       // Felder
+      makeRoute([[367.6, -317.4], [502.4, -317.4], [502.4, -202.6], [367.6, -202.6]], true), // Sonneninsel
+      makeRoute([[240, -12.4], [362, -192]], false), makeRoute([[362, -198], [240, -17.6]], false),
+      makeRoute([[115, 249.4], [318, 229.4], [432, 255.4]], false),
+      makeRoute([[432, 260.6], [318, 234.6], [115, 254.6]], false)
     ];
     var colors = [0xe84a5f, 0xf2c14e, 0x7a5fd0, 0x4ecb71, 0xf2f2f2, 0x3c78e8,
                   0xff8a3c, 0x9ad1ff, 0xff5f9e, 0x2ec4b6, 0xc0c6d8, 0x8a4fd0];
     var npcTypes = ["sedan", "sedan", "compact", "compact", "taxi", "suv",
                     "pickup", "van", "limo", "cabrio", "sport", "sedan"];
-    // 28 NPCs: jede Route mindestens einer, belebte Routen bekommen mehr.
-    var busy = [0, 2, 3, 4, 5, 12, 14, 1, 6, 8, 10, 13];
+    // Bis zu 44 NPCs; wie viele aktiv sind, steuert die Verkehrsdichte.
+    var busy = [0, 2, 3, 4, 5, 12, 14, 1, 6, 8, 10, 13, 16, 20, 28, 30];
     var assignments = routes.map(function (_, i) { return i; }).concat(busy);
     var routeCounts = {};
     assignments.forEach(function (ri, idx) {
@@ -1201,7 +1843,7 @@
       var npc = {
         mesh: mesh, type: nType, route: route,
         s: (slot * 0.37 + rand(0, 0.18)) * route.total,
-        speed: cruise, cruise: cruise, stoppedFor: 0, hx: 0, hz: 1
+        speed: cruise, cruise: cruise, stoppedFor: 0, hx: 0, hz: 1, active: true
       };
       npcCars.push(npc);
       placeNpcCar(npc);
@@ -1216,7 +1858,11 @@
       [[26, 102], [80, 102]], [[62, 100], [62, 180]],
       [[160, -38], [220, -38]], [[186, -55], [186, 25]],
       [[-170, 120], [-170, 185]], [[-100, 168], [-180, 168]],
-      [[-24, -24], [24, -24]], [[81, -100], [81, 60]]
+      [[-24, -24], [24, -24]], [[81, -100], [81, 60]],
+      [[-390, -288], [-310, -288]], [[-70, -318], [50, -318]],
+      [[400, -282], [475, -282]], [[435, -330], [435, -205]],
+      [[-380, 382], [-300, 382]], [[-90, 318], [45, 318]],
+      [[330, 182], [385, 182]], [[-440, -45], [-405, -45]]
     ];
     var shirts = [0xffd166, 0x6ee7ff, 0xff8fab, 0x95d5b2, 0xf4f1de, 0xc77dff];
     pedRoutes.forEach(function (r) {
@@ -1403,21 +2049,26 @@
   // Minimap: Ausschnitt (Zoom) um den Spieler statt ganze Welt winzig.
   function drawMinimap() {
     var cv = $("minimap"), g = cv.getContext("2d");
-    var S = cv.width, view = 200;                    // sichtbare Breite in Metern
+    var S = cv.width, view = 240;                    // sichtbare Breite in Metern
     var scale = S / view;
     var target = inCar ? car.position : player.position;
     function mx(x) { return S / 2 + (x - target.x) * scale; }
     function mz(z) { return S / 2 + (z - target.z) * scale; }
     g.fillStyle = "#1d6fb8"; g.fillRect(0, 0, S, S); // Wasser
     g.fillStyle = "#3e5c46";
-    g.fillRect(mx(BOUNDS.minX), mz(BOUNDS.minZ),
-      (117 - BOUNDS.minX) * scale, (BOUNDS.maxZ - BOUNDS.minZ) * scale);
+    g.fillRect(mx(-500), mz(-440), 617 * scale, 880 * scale);
     g.fillStyle = "#e8c98f";
-    g.fillRect(mx(95), 0, 22 * scale, S);            // Strand
-    g.beginPath();                                    // Insel
-    g.ellipse(mx(ISLAND.x), mz(ISLAND.z), ISLAND.rx * scale, ISLAND.rz * scale, 0, 0, 7);
-    g.fillStyle = "#4d9455"; g.fill();
-    g.strokeStyle = "#e8c98f"; g.lineWidth = 5; g.stroke();
+    g.fillRect(mx(95), mz(-440), 22 * scale, 880 * scale);   // Strand
+    [ISLAND, ISLAND2].concat(KEYS).forEach(function (isl) {
+      g.beginPath();
+      g.ellipse(mx(isl.x), mz(isl.z), isl.rx * scale, isl.rz * scale, 0, 0, 7);
+      g.fillStyle = "#4d9455"; g.fill();
+      g.strokeStyle = "#e8c98f"; g.lineWidth = 5; g.stroke();
+    });
+    g.strokeStyle = "#8a8f9e"; g.lineWidth = 6;
+    CAUSEWAYS.forEach(function (c) {
+      g.beginPath(); g.moveTo(mx(c.x1), mz(c.z1)); g.lineTo(mx(c.x2), mz(c.z2)); g.stroke();
+    });
     // Straßen
     g.strokeStyle = "#565b6e"; g.lineCap = "round";
     ROAD_SEGMENTS.forEach(function (s) {
@@ -1448,12 +2099,19 @@
     });
     driveCars.forEach(function (dc) {
       if (inCar && dc === currentCar) return;
-      var x = clamp(mx(dc.mesh.position.x), 10, S - 10);
-      var z = clamp(mz(dc.mesh.position.z), 10, S - 10);
+      var x = mx(dc.mesh.position.x), z = mz(dc.mesh.position.z);
+      if (x < -8 || x > S + 8 || z < -8 || z > S + 8) return;   // nur nahe Autos
       g.fillStyle = "#35e0ff";
       g.beginPath(); g.arc(x, z, 5.5, 0, 7); g.fill();
       g.strokeStyle = "#ffffff"; g.lineWidth = 2; g.stroke();
     });
+    if (activeMission() && storyMarker) {
+      var sx = clamp(mx(storyMarker.position.x), 16, S - 16);
+      var sz = clamp(mz(storyMarker.position.z), 16, S - 16);
+      g.fillStyle = "#c44dff";
+      g.beginPath(); g.arc(sx, sz, pulse + 1.5, 0, 7); g.fill();
+      g.strokeStyle = "#ffffff"; g.lineWidth = 3; g.stroke();
+    }
     // Spieler-Pfeil + Nordpfeil
     g.save();
     g.translate(S / 2, S / 2);
@@ -1471,7 +2129,7 @@
   function drawBigMap() {
     var cv = $("bigmap"), g = cv.getContext("2d");
     var W = cv.width, H = cv.height;
-    var minX = -210, maxX = 262, minZ = -210, maxZ = 210;
+    var minX = -560, maxX = 680, minZ = -490, maxZ = 490;
     var scale = Math.min(W / (maxX - minX), H / (maxZ - minZ));
     var ox = (W - (maxX - minX) * scale) / 2;
     var oz = (H - (maxZ - minZ) * scale) / 2;
@@ -1480,19 +2138,30 @@
     g.fillStyle = "#1d6fb8"; g.fillRect(0, 0, W, H);
     // Festland + Distriktflächen
     g.fillStyle = "#4a7a52";
-    g.fillRect(mx(BOUNDS.minX), mz(BOUNDS.minZ), (117 - BOUNDS.minX) * scale, 396 * scale);
+    g.fillRect(mx(-500), mz(-440), 617 * scale, 880 * scale);
+    g.fillStyle = "#5d7a68"; g.fillRect(mx(-500), mz(-440), 300 * scale, 210 * scale);
+    g.fillStyle = "#7a7f8e"; g.fillRect(mx(-200), mz(-440), 300 * scale, 210 * scale);
+    g.fillStyle = "#55884e"; g.fillRect(mx(-500), mz(-230), 170 * scale, 380 * scale);
+    g.fillStyle = "#6fae5e"; g.fillRect(mx(-500), mz(230), 300 * scale, 210 * scale);
+    g.fillStyle = "#c9b45e"; g.fillRect(mx(-200), mz(230), 300 * scale, 210 * scale);
     g.fillStyle = "#6e6a8a"; g.fillRect(mx(-82), mz(-84), 152 * scale, 168 * scale);   // Downtown
     g.fillStyle = "#7fae72"; g.fillRect(mx(-198), mz(-198), 116 * scale, 114 * scale); // Vorstadt
     g.fillStyle = "#3f9e57"; g.fillRect(mx(-8), mz(-198), 86 * scale, 114 * scale);    // Park
     g.fillStyle = "#8a8f9e"; g.fillRect(mx(-20), mz(88), 122 * scale, 110 * scale);    // Hafen
     g.fillStyle = "#55884e"; g.fillRect(mx(-198), mz(84), 128 * scale, 114 * scale);   // Hügel
-    g.fillStyle = "#e8c98f"; g.fillRect(mx(95), mz(-198), 22 * scale, 396 * scale);    // Strand
-    g.beginPath();
-    g.ellipse(mx(ISLAND.x), mz(ISLAND.z), (ISLAND.rx + 3) * scale, (ISLAND.rz + 3) * scale, 0, 0, 7);
-    g.fillStyle = "#e8c98f"; g.fill();
-    g.beginPath();
-    g.ellipse(mx(ISLAND.x), mz(ISLAND.z), (ISLAND.rx - 6) * scale, (ISLAND.rz - 6) * scale, 0, 0, 7);
-    g.fillStyle = "#4d9455"; g.fill();
+    g.fillStyle = "#e8c98f"; g.fillRect(mx(95), mz(-440), 22 * scale, 880 * scale);    // Strand
+    [ISLAND, ISLAND2].concat(KEYS).forEach(function (isl) {
+      g.beginPath();
+      g.ellipse(mx(isl.x), mz(isl.z), (isl.rx + 3) * scale, (isl.rz + 3) * scale, 0, 0, 7);
+      g.fillStyle = "#e8c98f"; g.fill();
+      g.beginPath();
+      g.ellipse(mx(isl.x), mz(isl.z), (isl.rx - 6) * scale, (isl.rz - 6) * scale, 0, 0, 7);
+      g.fillStyle = "#4d9455"; g.fill();
+    });
+    g.strokeStyle = "#ffd9f2"; g.lineWidth = 4;
+    CAUSEWAYS.forEach(function (c) {
+      g.beginPath(); g.moveTo(mx(c.x1), mz(c.z1)); g.lineTo(mx(c.x2), mz(c.z2)); g.stroke();
+    });
     // Straßen + Brücke
     g.strokeStyle = "#3a3e4e"; g.lineCap = "round";
     ROAD_SEGMENTS.forEach(function (s) {
@@ -1504,13 +2173,13 @@
     // Distriktnamen
     g.textAlign = "center";
     DISTRICTS.forEach(function (d) {
-      g.font = "900 21px sans-serif";
+      g.font = "900 16px sans-serif";
       g.fillStyle = "rgba(10,6,30,0.65)";
       var label = d.icon + " " + d.name;
       var tw = g.measureText(label).width + 18;
-      g.fillRect(mx(d.x) - tw / 2, mz(d.z) - 16, tw, 30);
+      g.fillRect(mx(d.x) - tw / 2, mz(d.z) - 13, tw, 24);
       g.fillStyle = "#ffffff";
-      g.fillText(label, mx(d.x), mz(d.z) + 6);
+      g.fillText(label, mx(d.x), mz(d.z) + 4);
     });
     g.font = "700 15px sans-serif";
     g.fillStyle = "#dff3ff";
@@ -1529,6 +2198,14 @@
     g.strokeStyle = "#ff4fd8"; g.lineWidth = 3.5; g.stroke();
     g.font = "900 16px sans-serif"; g.fillStyle = "#fff";
     g.fillText("Checkpoint", mx(checkpoint.position.x), mz(checkpoint.position.z) - 16);
+    // Story-Ziel (lila)
+    if (activeMission() && storyMarker) {
+      g.fillStyle = "#c44dff";
+      g.beginPath(); g.arc(mx(storyMarker.position.x), mz(storyMarker.position.z), 11, 0, 7); g.fill();
+      g.strokeStyle = "#fff"; g.lineWidth = 3.5; g.stroke();
+      g.font = "900 16px sans-serif"; g.fillStyle = "#fff";
+      g.fillText("🎯 Story", mx(storyMarker.position.x), mz(storyMarker.position.z) - 18);
+    }
     // Spieler
     var target = inCar ? car.position : player.position;
     g.save();
@@ -1547,16 +2224,575 @@
     g.font = "700 16px sans-serif";
     g.fillStyle = "rgba(10,6,30,0.65)";
     g.fillRect(12, H - 42, 430, 32);
-    g.fillStyle = "#35e0ff"; g.fillText("● Auto zum Fahren", 22, H - 20);
-    g.fillStyle = "#ffe14d"; g.fillText("● Checkpoint", 205, H - 20);
-    g.fillStyle = "#ffffff"; g.fillText("▲ Du", 345, H - 20);
+    g.fillStyle = "#35e0ff"; g.fillText("● Auto", 22, H - 20);
+    g.fillStyle = "#ffe14d"; g.fillText("● Checkpoint", 130, H - 20);
+    g.fillStyle = "#c44dff"; g.fillText("● Story-Ziel", 285, H - 20);
+    g.fillStyle = "#ffffff"; g.fillText("▲ Du", 410, H - 20);
     g.textAlign = "left";
   }
   function setMapOpen(open) {
     if (!started) return;
     mapOpen = open;
     $("mapOverlay").style.display = open ? "flex" : "none";
-    if (open) drawBigMap();
+    if (open) showMapTab("map");
+  }
+
+
+  /* ---------------- Story: Das Festival der Lichter ----------------
+     Komplette originale Geschichte ohne Waffen: helfen, liefern,
+     sammeln und Rennen fahren – mit Kapiteln und Ende. */
+  var STORY = [
+    { title: "Willkommen in Neon Coast", chapter: "Kapitel 1 · Ankunft", giver: "Mira",
+      desc: "Triff Mira am Brunnenplatz in Downtown.", reward: 120,
+      intro: [["Mira", "Da bist du ja! Ich bin Mira und organisiere das Festival der Lichter. In drei Tagen soll die ganze Küste leuchten."],
+              ["Mira", "Aber unsere Lichterkisten sind in der ganzen Stadt verstreut. Hilfst du mir, alles rechtzeitig zusammenzubringen?"],
+              ["Du", "Klar! Ich kenne mich mit Autos aus – und Neon Coast ist groß. Los geht's!"]],
+      outro: [["Mira", "Perfekt, du bist genau die richtige Hilfe. Erster Auftrag: Im Hafen warten Festival-Kisten."]],
+      stages: [{ x: 0, z: 24, label: "Triff Mira am Brunnenplatz" }] },
+    { title: "Kisten für den Strand", chapter: "Kapitel 1 · Ankunft", giver: "Ben",
+      desc: "Hole Festival-Kisten im Hafen ab und bring sie zum Palmenstrand.", reward: 220,
+      intro: [["Ben", "Ahoi! Die Kisten mit den Lichterketten stehen hier im Hafen bereit. Vorsichtig fahren, ja?"]],
+      outro: [["Mira", "Die Strandpromenade wird wunderschön leuchten. Danke!"]],
+      stages: [{ x: 55, z: 124, label: "Hole die Festival-Kisten im Hafen ab" },
+               { x: 88, z: -52, label: "Bring die Kisten zum Palmenstrand" }] },
+    { title: "Sara muss in die Stadt", chapter: "Kapitel 2 · Neue Freunde", giver: "Sara",
+      desc: "Hole Pilotin Sara am Flughafen ab und bring sie nach Downtown.", reward: 320,
+      intro: [["Sara", "Hallo! Ich bin Sara, ich fliege beim Festival die Lichtshow. Mein Auto streikt – fährst du mich in die Stadt?"]],
+      outro: [["Sara", "Tolle Fahrt! Beim Finale siehst du meine Lichtshow über der Bucht. Versprochen!"]],
+      stages: [{ x: -350, z: -284, label: "Hole Sara am Flughafen-Terminal ab" },
+               { x: 30, z: -15, label: "Bring Sara nach Downtown" }] },
+    { title: "Proberunde auf der Rennstrecke", chapter: "Kapitel 2 · Neue Freunde", giver: "Finn",
+      desc: "Schaffe drei Zeit-Checkpoints auf der Rennstrecke im Südwesten.", reward: 380,
+      intro: [["Finn", "Ich bin Finn. Für das Festival planen wir eine Lichter-Parade – aber erst zeig mir, dass du die Rennstrecke schaffst!"],
+              ["Finn", "Drei Tore, die Zeit läuft. Kein Stress: Wenn es nicht klappt, versuchst du es einfach noch einmal."]],
+      outro: [["Finn", "Stark gefahren! Du darfst die Lichter-Parade anführen."]],
+      stages: [{ x: -340, z: 264, label: "Rennen: Tor 1 an der Rennstrecke", time: 90 },
+               { x: -252, z: 318, label: "Rennen: Tor 2 an der Rennstrecke", time: 60 },
+               { x: -340, z: 372, label: "Rennen: Ziel an der Rennstrecke", time: 60 }] },
+    { title: "Verlorene Lichtsterne", chapter: "Kapitel 3 · Die große Suche", giver: "Mira",
+      desc: "Sammle 5 verlorene Lichtsterne im Sonnenpark ein.", reward: 300,
+      intro: [["Mira", "Oh nein, im Sonnenpark sind fünf Lichtsterne aus den Kisten gefallen. Sie leuchten golden – findest du sie?"]],
+      outro: [["Mira", "Alle fünf! Der Park wird beim Festival wie ein Sternenhimmel aussehen."]],
+      stages: [{ x: 35, z: -135, label: "Sammle die Lichtsterne im Sonnenpark", collect: [
+        [12, -108], [58, -112], [35, -162], [8, -160], [62, -158]] }] },
+    { title: "Ersatzteil für Leo", chapter: "Kapitel 3 · Die große Suche", giver: "Leo",
+      desc: "Hole ein Ersatzteil im Industriegebiet und bring es zu Leo ins Bergdorf.", reward: 420,
+      intro: [["Leo", "Ich bin Leo, der Mechaniker. Der Festival-Generator im Bergdorf braucht ein Ersatzteil aus dem Industriegebiet. Lange Fahrt – schaffst du das?"]],
+      outro: [["Leo", "Genau das Teil! Der Generator läuft wieder. Du bist ein echter Freund von Neon Coast."]],
+      stages: [{ x: -20, z: -300, label: "Hole das Ersatzteil im Industriegebiet" },
+               { x: -405, z: -60, label: "Bring das Teil zu Leo ins Bergdorf" }] },
+    { title: "Frische Ernte für das Fest", chapter: "Kapitel 4 · Alle helfen mit", giver: "Lina",
+      desc: "Hole Linas Ernte auf den Goldenen Feldern und bring sie in den Hafen.", reward: 400,
+      intro: [["Lina", "Hallo! Ich bin Lina. Für das Festival-Essen habe ich Kisten voller Obst und Brot vorbereitet. Sie müssen in den Hafen."]],
+      outro: [["Ben", "Die Ernte ist da! Beim Festival gibt es jetzt auch leckeres Essen für alle."]],
+      stages: [{ x: -30, z: 318, label: "Hole Linas Ernte auf den Goldenen Feldern" },
+               { x: 42, z: 150, label: "Bring die Ernte in den Hafen Süd" }] },
+    { title: "Die Kristalle des Leuchtturms", chapter: "Kapitel 4 · Alle helfen mit", giver: "Oma Rosa",
+      desc: "Sammle 4 Lichtkristalle auf der Koralleninsel und bring sie zum Leuchtturm.", reward: 520,
+      intro: [["Oma Rosa", "Ich hüte den Leuchtturm der Koralleninsel. Für das Festival brauche ich vier Lichtkristalle, die auf der Insel verstreut liegen."]],
+      outro: [["Oma Rosa", "Wunderbar! Heute Nacht wird der Leuchtturm heller strahlen als je zuvor."]],
+      stages: [{ x: 192, z: -15, label: "Sammle die Lichtkristalle auf der Koralleninsel", collect: [
+                  [168, -48], [222, -48], [222, 18], [160, 18]] },
+               { x: 224, z: 16, label: "Bring die Kristalle zum Leuchtturm" }] },
+    { title: "Die große Lichtshow", chapter: "Kapitel 5 · Das Finale", giver: "Sara",
+      desc: "Triff Sara am Flughafen und fahre dann rechtzeitig zur Sonneninsel.", reward: 650,
+      intro: [["Sara", "Heute ist es so weit! Ich bereite die Lichtshow vor. Du musst den Startknopf auf der Sonneninsel drücken – aber beeil dich!"]],
+      outro: [["Sara", "Genau rechtzeitig! Jetzt fehlt nur noch der letzte Schritt in Downtown."]],
+      stages: [{ x: -350, z: -284, label: "Triff Sara am Flughafen" },
+               { x: 435, z: -240, label: "Fahre zur Sonneninsel und drücke den Startknopf", time: 300 }] },
+    { title: "Das Festival der Lichter", chapter: "Kapitel 5 · Das Finale", giver: "Mira",
+      desc: "Sammle die letzten 3 Festival-Sterne und bring sie zum Brunnenplatz.", reward: 900,
+      intro: [["Mira", "Alles ist bereit: Strand, Park, Leuchtturm, Lichtshow. Nur drei letzte Festival-Sterne fehlen noch."],
+              ["Mira", "Hol sie und bring sie zum Brunnenplatz – dann beginnt das Festival der Lichter!"]],
+      outro: [["Mira", "Du hast es geschafft! Schau dir das an – die ganze Küste leuchtet!"],
+              ["Sara", "Die Lichtshow startet … jetzt!"],
+              ["Oma Rosa", "Der Leuchtturm strahlt über die ganze Bucht."],
+              ["Mira", "Danke, dass du Neon Coast geholfen hast. Dieses Festival gehört auch dir."]],
+      stages: [{ x: 88, z: -15, label: "Sammle die letzten Festival-Sterne", collect: [
+                  [88, -120], [0, -60], [192, 18]] },
+               { x: 0, z: 24, label: "Bring die Sterne zum Brunnenplatz – das Finale!" }] }
+  ];
+  var story = { index: 0, stage: 0, completed: [], finished: false, replayIndex: null, introShownFor: -1 };
+  var storyTimerLeft = 0, storyCollectLeft = 0;
+  var dialogQueue = [], dialogCallback = null;
+  (function loadStory() {
+    var saved = storageGet("neonCoastStoryV1");
+    if (saved) {
+      story.index = clamp(saved.index || 0, 0, STORY.length);
+      story.completed = saved.completed || [];
+      story.finished = !!saved.finished;
+      if (typeof saved.money === "number") money = saved.money;
+    }
+  })();
+  function saveStory() {
+    storageSet("neonCoastStoryV1", {
+      index: story.index, completed: story.completed,
+      finished: story.finished, money: money
+    });
+  }
+  function activeMissionIndex() {
+    if (story.replayIndex !== null && story.replayIndex !== undefined) return story.replayIndex;
+    return story.finished ? -1 : story.index;
+  }
+  function activeMission() {
+    var i = activeMissionIndex();
+    return i >= 0 && i < STORY.length ? STORY[i] : null;
+  }
+  function buildStoryMarker() {
+    storyMarker = new THREE.Group();
+    var beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(3, 3, 42, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xc44dff, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false }));
+    beam.position.y = 21;
+    storyMarker.add(beam);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(3, 0.22, 10, 36),
+      new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = 0.4;
+    storyMarker.add(ring);
+    storyMarker.userData.ring = ring;
+    var star = new THREE.Mesh(new THREE.OctahedronGeometry(1.1),
+      new THREE.MeshBasicMaterial({ color: 0xc44dff }));
+    star.position.y = 4;
+    storyMarker.add(star);
+    storyMarker.userData.star = star;
+    storyLight = new THREE.PointLight(0xc44dff, 1.5, 34);
+    storyLight.position.y = 5;
+    storyMarker.add(storyLight);
+    scene.add(storyMarker);
+  }
+  function clearCollectibles() {
+    collectibles.forEach(function (c) { scene.remove(c.mesh); });
+    collectibles = [];
+  }
+  function setupStoryStage() {
+    clearCollectibles();
+    var m = activeMission();
+    if (!m) { if (storyMarker) storyMarker.visible = false; return; }
+    var stage = m.stages[story.stage];
+    if (!stage) return;
+    storyMarker.visible = true;
+    storyMarker.position.set(stage.x, groundHeight(stage.x, stage.z), stage.z);
+    storyTimerLeft = stage.time || 0;
+    storyCollectLeft = 0;
+    if (stage.collect) {
+      stage.collect.forEach(function (spot) {
+        var orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.85),
+          new THREE.MeshBasicMaterial({ color: 0xffe14d }));
+        orb.position.set(spot[0], groundHeight(spot[0], spot[1]) + 1.6, spot[1]);
+        scene.add(orb);
+        collectibles.push({ mesh: orb, x: spot[0], z: spot[1], taken: false });
+      });
+      storyCollectLeft = collectibles.length;
+      // Marker auf den ersten Sammelpunkt zeigen
+      storyMarker.position.set(stage.collect[0][0], groundHeight(stage.collect[0][0], stage.collect[0][1]), stage.collect[0][1]);
+    }
+  }
+  function showDialog(lines, callback) {
+    if (!lines || !lines.length) { if (callback) callback(); return; }
+    dialogQueue = lines.slice();
+    dialogCallback = callback || null;
+    dialogOpen = true;
+    $("dialogOverlay").style.display = "flex";
+    nextDialogLine(true);
+  }
+  function nextDialogLine(first) {
+    if (!dialogOpen) return;
+    if (!first) { sfx(660, 0.07, "sine", 0.5); dialogQueue.shift(); }
+    if (!dialogQueue.length) {
+      dialogOpen = false;
+      $("dialogOverlay").style.display = "none";
+      var cb = dialogCallback; dialogCallback = null;
+      if (cb) cb();
+      return;
+    }
+    $("dialogSpeaker").textContent = dialogQueue[0][0];
+    $("dialogText").textContent = dialogQueue[0][1];
+  }
+  function startMission(index, isReplay) {
+    story.replayIndex = isReplay ? index : null;
+    if (!isReplay) story.index = index;
+    story.stage = 0;
+    setupStoryStage();
+    var m = STORY[index];
+    showDialog(m.intro, function () {
+      toast("🎯 " + m.title);
+    });
+    updateHud();
+  }
+  function completeMission() {
+    var idx = activeMissionIndex();
+    var m = STORY[idx];
+    var wasReplay = story.replayIndex !== null && story.replayIndex !== undefined;
+    showDialog(m.outro, function () {
+      var reward = wasReplay ? Math.round(m.reward / 2) : m.reward;
+      money += reward;
+      health = clamp(health + 20, 0, 100);
+      if (!wasReplay && story.completed.indexOf(idx) < 0) story.completed.push(idx);
+      sfxFanfare();
+      if (wasReplay) {
+        story.replayIndex = null;
+        story.stage = 0;
+        setupStoryStage();
+        toast("🎉 Mission wiederholt! +$" + reward);
+      } else if (idx >= STORY.length - 1) {
+        story.index = STORY.length;
+        story.finished = true;
+        story.stage = 0;
+        setupStoryStage();
+        $("endingText").textContent =
+          "Die Lichterketten am Strand glitzern, der Leuchtturm strahlt über die Bucht, " +
+          "Saras Lichtshow malt Sterne in den Himmel – und alle deine neuen Freunde feiern " +
+          "mit dir auf dem Brunnenplatz. Du hast Neon Coast gerettet. Belohnung: +$" + reward;
+        endingOpen = true;
+        $("endingOverlay").style.display = "flex";
+        toast("🎆 Story abgeschlossen! +$" + reward);
+      } else {
+        story.index = idx + 1;
+        story.stage = 0;
+        setupStoryStage();
+        toast("🎉 Mission geschafft! +$" + reward);
+        saveStory();
+        updateHud();
+        // Nächste Mission direkt mit Dialog starten
+        var next = story.index;
+        setTimeout(function () { if (started && !dialogOpen) startMission(next, false); }, 600);
+        return;
+      }
+      saveStory();
+      updateHud();
+    });
+  }
+  function updateStory(dt) {
+    var m = activeMission();
+    if (!m || dialogOpen || endingOpen) return;
+    var stage = m.stages[story.stage];
+    if (!stage) return;
+    if (stage.time) {
+      storyTimerLeft -= dt;
+      var timerEl = $("storyTimer");
+      timerEl.style.display = "block";
+      timerEl.textContent = "⏱️ " + Math.max(0, Math.ceil(storyTimerLeft)) + " s";
+      if (storyTimerLeft <= 0) {
+        storyTimerLeft = stage.time;
+        toast("⏱️ Zeit um! Versuch es noch einmal – du schaffst das!");
+        sfx(220, 0.25, "sawtooth", 0.5);
+      }
+    } else {
+      $("storyTimer").style.display = "none";
+    }
+    var target = inCar ? car.position : player.position;
+    if (stage.collect) {
+      collectibles.forEach(function (c) {
+        if (c.taken) return;
+        c.mesh.rotation.y += dt * 3;
+        c.mesh.position.y = groundHeight(c.x, c.z) + 1.6 + Math.sin(elapsed * 3 + c.x) * 0.3;
+        if (Math.hypot(target.x - c.x, target.z - c.z) < 3.6) {
+          c.taken = true;
+          c.mesh.visible = false;
+          storyCollectLeft--;
+          sfx(880 + (collectibles.length - storyCollectLeft) * 90, 0.14, "sine", 0.7);
+          toast("⭐ Eingesammelt! Noch " + storyCollectLeft);
+          var next = null;
+          collectibles.forEach(function (o) { if (!o.taken && !next) next = o; });
+          if (next) storyMarker.position.set(next.x, groundHeight(next.x, next.z), next.z);
+        }
+      });
+      if (storyCollectLeft > 0) return;
+    } else {
+      var dist = Math.hypot(target.x - stage.x, target.z - stage.z);
+      if (dist >= 4.2) return;
+    }
+    // Etappe geschafft
+    sfx(740, 0.16, "sine", 0.7);
+    if (story.stage < m.stages.length - 1) {
+      story.stage++;
+      setupStoryStage();
+      toast("✅ " + m.stages[story.stage].label);
+    } else {
+      completeMission();
+    }
+  }
+  function storyObjectiveText() {
+    var m = activeMission();
+    if (!m) return "🌇 Free Roam: Erkunde Neon Coast oder fahre zu Checkpoints!";
+    var stage = m.stages[story.stage];
+    var target = inCar ? car.position : player.position;
+    var dist = Math.round(Math.hypot(target.x - storyMarker.position.x, target.z - storyMarker.position.z));
+    var extra = stage.collect ? " (" + (collectibles.length - storyCollectLeft) + "/" + collectibles.length + ")" : "";
+    return "🎯 " + m.title + ": " + stage.label + extra + " • " + dist + " m";
+  }
+  function resetStoryProgress() {
+    story.index = 0; story.stage = 0; story.completed = [];
+    story.finished = false; story.replayIndex = null; story.introShownFor = -1;
+    saveStory();
+    setupStoryStage();
+    updateHud();
+  }
+
+
+  /* ---------------- Audio (WebAudio, keine externen Dateien) ---------------- */
+  var audio = { ctx: null, master: null, music: null, engine: null, sfx: null,
+                engineOsc: null, engineOsc2: null, engineFilter: null,
+                nextChord: 0, chordIdx: 0, started: false };
+  function initAudio() {
+    if (audio.started) { if (audio.ctx && audio.ctx.resume) audio.ctx.resume(); return; }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audio.ctx = new AC();
+      audio.master = audio.ctx.createGain();
+      audio.music = audio.ctx.createGain();
+      audio.engine = audio.ctx.createGain();
+      audio.sfx = audio.ctx.createGain();
+      audio.music.connect(audio.master);
+      audio.engine.connect(audio.master);
+      audio.sfx.connect(audio.master);
+      audio.master.connect(audio.ctx.destination);
+      // Motor: zwei Oszillatoren durch Tiefpass, Lautstärke/Frequenz = Geschwindigkeit
+      audio.engineFilter = audio.ctx.createBiquadFilter();
+      audio.engineFilter.type = "lowpass";
+      audio.engineFilter.frequency.value = 420;
+      audio.engineFilter.connect(audio.engine);
+      audio.engineOsc = audio.ctx.createOscillator();
+      audio.engineOsc.type = "sawtooth"; audio.engineOsc.frequency.value = 55;
+      audio.engineOsc2 = audio.ctx.createOscillator();
+      audio.engineOsc2.type = "square"; audio.engineOsc2.frequency.value = 28;
+      var eg = audio.ctx.createGain(); eg.gain.value = 0;
+      audio.engineOsc.connect(eg); audio.engineOsc2.connect(eg);
+      eg.connect(audio.engineFilter);
+      audio.engineGain = eg;
+      audio.engineOsc.start(); audio.engineOsc2.start();
+      audio.nextChord = audio.ctx.currentTime + 0.1;
+      audio.started = true;
+      applyVolumes();
+    } catch (e) { /* Audio ist optional */ }
+  }
+  function applyVolumes() {
+    if (!audio.started) return;
+    var m = settings.mute ? 0 : settings.master / 100;
+    audio.master.gain.value = m;
+    audio.music.gain.value = settings.music / 100 * 0.5;
+    audio.engine.gain.value = settings.engine / 100;
+    audio.sfx.gain.value = settings.sfx / 100;
+  }
+  function tone(freq, dur, type, vol, dest, when) {
+    if (!audio.started) return;
+    var t = when || audio.ctx.currentTime;
+    var o = audio.ctx.createOscillator();
+    var g = audio.ctx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol || 0.4, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(dest || audio.sfx);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function sfx(freq, dur, type, vol) { tone(freq, dur, type, (vol || 0.5) * 0.35, audio.sfx); }
+  function sfxFanfare() {
+    if (!audio.started) return;
+    var t = audio.ctx.currentTime;
+    [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.42, "triangle", 0.28, audio.sfx, t + i * 0.13); });
+  }
+  function updateAudio() {
+    if (!audio.started) return;
+    var now = audio.ctx.currentTime;
+    // Ruhige Synth-Schleife: Akkord-Pads + Bass + sanftes Arpeggio
+    var chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7], [164.8, 196, 246.9]];
+    while (audio.nextChord < now + 0.4) {
+      var chord = chords[audio.chordIdx % chords.length];
+      var t = Math.max(audio.nextChord, now);
+      chord.forEach(function (f) { tone(f, 2.4, "triangle", 0.055, audio.music, t); });
+      tone(chord[0] / 2, 2.4, "sine", 0.11, audio.music, t);
+      tone(chord[2] * 2, 0.5, "sine", 0.035, audio.music, t + 0.6);
+      tone(chord[1] * 2, 0.5, "sine", 0.03, audio.music, t + 1.2);
+      audio.nextChord = t + 2.4;
+      audio.chordIdx++;
+    }
+    // Motor
+    var speedRatio = inCar && currentCar && !paused && !mapOpen && !dialogOpen
+      ? Math.abs(carSpeed) / Math.max(1, currentCar.maxSpeed) : 0;
+    var freq = 52 + speedRatio * 165 + (inCar && (keys.KeyW || keys.ArrowUp) ? 14 : 0);
+    audio.engineOsc.frequency.setTargetAtTime(freq, now, 0.08);
+    audio.engineOsc2.frequency.setTargetAtTime(freq / 2, now, 0.08);
+    audio.engineFilter.frequency.setTargetAtTime(360 + speedRatio * 900, now, 0.1);
+    audio.engineGain.gain.setTargetAtTime(
+      inCar && !paused && !mapOpen && !dialogOpen ? 0.05 + speedRatio * 0.1 : 0, now, 0.12);
+  }
+
+  /* ---------------- Einstellungen & Menüs ---------------- */
+  function applySettings() {
+    var qc = qualityCfg();
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, qc.pixel));
+      renderer.shadowMap.enabled = settings.shadows && qc.shadow > 0;
+      if (sunLight) {
+        sunLight.castShadow = settings.shadows && qc.shadow > 0;
+        if (sunLight.shadow.mapSize.x !== Math.max(512, qc.shadow)) {
+          sunLight.shadow.mapSize.set(Math.max(512, qc.shadow), Math.max(512, qc.shadow));
+          if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+        }
+      }
+      scene.traverse(function (o) { if (o.material) o.material.needsUpdate = true; });
+    }
+    if (scene && scene.fog) { scene.fog.near = qc.fogNear; scene.fog.far = qc.fogFar; }
+    if (camera) { camera.fov = settings.fov; camera.updateProjectionMatrix(); }
+    applyTraffic();
+    applyVolumes();
+    updateCulling();
+    saveSettings();
+    syncSettingsUi();
+  }
+  function syncSettingsUi() {
+    function setVal(id, v) { var el = $(id); if (el) el.value = v; }
+    function setOut(id, v) { var el = $(id); if (el) el.textContent = v; }
+    setVal("setMaster", settings.master); setOut("outMaster", settings.master + "%");
+    setVal("setMusic", settings.music); setOut("outMusic", settings.music + "%");
+    setVal("setEngine", settings.engine); setOut("outEngine", settings.engine + "%");
+    setVal("setSfx", settings.sfx); setOut("outSfx", settings.sfx + "%");
+    if ($("setMute")) $("setMute").checked = !!settings.mute;
+    setVal("setQuality", settings.quality);
+    setVal("setFov", settings.fov); setOut("outFov", settings.fov + "°");
+    setVal("setTraffic", settings.traffic); setOut("outTraffic", settings.traffic + "%");
+    if ($("setShadows")) $("setShadows").checked = !!settings.shadows;
+    setVal("setMouse", settings.mouse); setOut("outMouse", settings.mouse + "%");
+    if ($("setInvertY")) $("setInvertY").checked = !!settings.invertY;
+    var info = $("saveInfo");
+    if (info) {
+      info.textContent = story.finished
+        ? "📖 Story abgeschlossen – Free Roam aktiv. Geld: $" + money
+        : "📖 Story: Mission " + Math.min(story.index + 1, STORY.length) + " von " + STORY.length +
+          " · Geld: $" + money;
+    }
+  }
+  function bindSettingsUi() {
+    function range(id, key) {
+      var el = $(id);
+      if (!el) return;
+      el.addEventListener("input", function () {
+        settings[key] = parseInt(el.value, 10);
+        applySettings();
+      });
+    }
+    range("setMaster", "master"); range("setMusic", "music");
+    range("setEngine", "engine"); range("setSfx", "sfx");
+    range("setFov", "fov"); range("setTraffic", "traffic"); range("setMouse", "mouse");
+    $("setMute").addEventListener("change", function () { settings.mute = this.checked; applySettings(); });
+    $("setShadows").addEventListener("change", function () { settings.shadows = this.checked; applySettings(); });
+    $("setInvertY").addEventListener("change", function () { settings.invertY = this.checked; applySettings(); });
+    $("setQuality").addEventListener("change", function () { settings.quality = this.value; applySettings(); toast("🎮 Grafik: " + qualityCfg().label); });
+    $("fullscreenBtn").addEventListener("click", function () {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      } catch (e) {}
+    });
+    $("resetStoryBtn").addEventListener("click", function () {
+      if (typeof confirm === "function" && !confirm("Story-Fortschritt wirklich löschen und von vorne beginnen?")) return;
+      resetStoryProgress();
+      setSettingsOpen(false);
+      startMission(0, false);
+    });
+    $("resetSettingsBtn").addEventListener("click", function () {
+      for (var k in DEFAULT_SETTINGS) settings[k] = DEFAULT_SETTINGS[k];
+      applySettings();
+      toast("⚙️ Einstellungen zurückgesetzt");
+    });
+    // Reiter: Einstellungen
+    document.querySelectorAll("#settingsTabs .tabbtn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#settingsTabs .tabbtn").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        ["audio", "video", "controls", "game"].forEach(function (name) {
+          $("set-" + name).classList.toggle("active", name === btn.dataset.settab);
+        });
+        sfx(700, 0.06, "sine", 0.4);
+      });
+    });
+    // Reiter: Karte / Missionen / Story
+    document.querySelectorAll("#mapTabs .tabbtn").forEach(function (btn) {
+      btn.addEventListener("click", function () { showMapTab(btn.dataset.maptab); });
+    });
+    $("dialogNext").addEventListener("click", function () { nextDialogLine(false); });
+    $("dialogPanel").addEventListener("click", function (e) {
+      if (e.target.id !== "dialogNext") nextDialogLine(false);
+    });
+    $("endingFreeBtn").addEventListener("click", function () {
+      endingOpen = false;
+      $("endingOverlay").style.display = "none";
+      toast("🌇 Free Roam! Erkunde Neon Coast weiter.");
+    });
+    $("endingReplayBtn").addEventListener("click", function () {
+      endingOpen = false;
+      $("endingOverlay").style.display = "none";
+      resetStoryProgress();
+      startMission(0, false);
+    });
+  }
+  function showMapTab(name) {
+    document.querySelectorAll("#mapTabs .tabbtn").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.maptab === name);
+    });
+    ["map", "missions", "story"].forEach(function (n) {
+      $("maptab-" + n).classList.toggle("active", n === name);
+    });
+    if (name === "map") drawBigMap();
+    if (name === "missions") renderMissionList();
+    if (name === "story") renderStoryInfo();
+    sfx(700, 0.06, "sine", 0.4);
+  }
+  function renderMissionList() {
+    var list = $("missionList");
+    list.innerHTML = "";
+    STORY.forEach(function (m, i) {
+      var done = story.completed.indexOf(i) >= 0;
+      var current = !story.finished && i === story.index;
+      var locked = !done && !current;
+      var btn = document.createElement("button");
+      btn.className = "missionItem" + (current ? " current" : done ? " done" : " locked");
+      btn.disabled = locked;
+      btn.innerHTML = "<b>" + (done ? "✅" : current ? "🎯" : "🔒") + " " + (i + 1) + ". " + m.title + "</b>" +
+        " · " + m.chapter + " · +" + "$" + m.reward + "<br>" + m.desc +
+        (current ? "<br><b>▶ Aktuelle Mission – antippen für Wegpunkt</b>" :
+         done ? "<br>↺ Antippen, um die Mission zu wiederholen (halbe Belohnung)" :
+         "<br>Spiele erst die vorherigen Missionen.");
+      btn.addEventListener("click", function () {
+        setMapOpen(false);
+        if (current) {
+          setupStoryStage();
+          toast("🎯 Wegpunkt gesetzt: " + m.title);
+          sfx(820, 0.12, "sine", 0.6);
+        } else if (done) {
+          startMission(i, true);
+        }
+      });
+      list.appendChild(btn);
+    });
+    var free = document.createElement("div");
+    free.className = "missionItem";
+    free.innerHTML = "<b>🏁 Freie Checkpoints</b><br>Die gelbe Säule gibt es immer zusätzlich – weite Fahrten bringen mehr Geld.";
+    list.appendChild(free);
+  }
+  function renderStoryInfo() {
+    var doneCount = story.completed.length;
+    var html = "<p style='text-align:center'><b>📖 Das Festival der Lichter</b><br>" +
+      "Mira organisiert das große Festival. Hilf ihr und deinen neuen Freunden " +
+      "Sara, Finn, Leo, Lina, Ben und Oma Rosa, die ganze Küste zum Leuchten zu bringen.</p>" +
+      "<p style='text-align:center'>Fortschritt: <b>" + doneCount + " / " + STORY.length +
+      " Missionen</b>" + (story.finished ? " · 🎆 <b>Story abgeschlossen – Free Roam!</b>" : "") + "</p>";
+    STORY.forEach(function (m, i) {
+      var mark = story.completed.indexOf(i) >= 0 ? "✅" : (!story.finished && i === story.index ? "🎯" : "🔒");
+      html += "<div class='missionItem" + (i === story.index && !story.finished ? " current" : "") + "'>" +
+        mark + " <b>" + m.title + "</b> · " + m.chapter + "</div>";
+    });
+    $("storyInfo").innerHTML = html;
+  }
+  function setSettingsOpen(open) {
+    if (!started) return;
+    settingsOpen = open;
+    paused = open;
+    $("pauseOverlay").style.display = open ? "flex" : "none";
+    if (open) syncSettingsUi();
   }
 
   /* ---------------- Spiel-Logik ---------------- */
@@ -1575,6 +2811,7 @@
         camDist = 14;
         $("carName").textContent = "🚗 " + dc.name + " · " + dc.label;
         toast("🚗 " + dc.name + " – " + dc.tagline);
+        sfx(440, 0.12, "triangle", 0.6); sfx(660, 0.14, "triangle", 0.5);
       }
     } else {
       currentCar.angle = carAngle;
@@ -1590,12 +2827,13 @@
       player.position.y = groundHeight(player.position.x, player.position.z);
       player.visible = true;
       camDist = 11;
+      sfx(520, 0.1, "triangle", 0.5);
     }
     $("speed").style.display = inCar ? "block" : "none";
   }
 
   function resetGame() {
-    money = 250; health = 100; stars = 0; missionsDone = 0;
+    health = 100; stars = 0; missionsDone = 0;   // Geld + Story bleiben gespeichert
     inCar = false; carSpeed = 0; playerVelY = 0; jumpY = 0; onGround = true;
     player.position.set(36, 0, 30); player.visible = true;
     driveCars.forEach(function (dc) {
@@ -1610,9 +2848,11 @@
     camYaw = 0.3; camPitch = 0.34; camDist = 11;
     currentDistrict = districtAt(36, 30);
     placeCheckpoint(true);
+    story.stage = 0;
+    setupStoryStage();
     $("speed").style.display = "none";
-    $("mission").textContent = "🏁 Fahre zum leuchtenden Checkpoint!";
     setMapOpen(false);
+    setSettingsOpen(false);
     updateHud();
   }
 
@@ -1678,6 +2918,7 @@
       crashCooldown = 1.2;
       health = clamp(health - 9, 5, 100);
       addStar(hitCar ? "Auto gerammt!" : "Unfall gebaut!");
+      sfx(110, 0.3, "sawtooth", 0.8);
       updateHud();
       carSpeed *= -0.25;
     } else if (hitWall || hitCar) {
@@ -1706,14 +2947,22 @@
     return -1;
   }
 
+  function applyTraffic() {
+    var want = Math.round(npcCars.length * clamp(settings.traffic, 20, 100) / 100);
+    npcCars.forEach(function (npc, i) {
+      npc.active = i < want;
+      npc.mesh.visible = npc.active;
+    });
+  }
   function updateNpcs(dt) {
     npcCars.forEach(function (npc) {
+      if (!npc.active) return;
       var target = npc.cruise;
       var blockedByPlayerOrParked = false;
 
       // Vordermann / andere NPCs in Fahrtrichtung
       npcCars.forEach(function (other) {
-        if (other === npc) return;
+        if (other === npc || !other.active) return;
         var gap = aheadDistance(npc, other.mesh.position.x, other.mesh.position.z, 13, 2.1);
         if (gap >= 0) target = Math.min(target, gap < 7.5 ? 0 : Math.max(other.speed, 3));
       });
@@ -1725,6 +2974,8 @@
       for (var di = 0; di < driveCars.length; di++) {
         var dc = driveCars[di];
         if (inCar && dc === currentCar) continue;
+        if (Math.abs(dc.mesh.position.x - npc.mesh.position.x) > 16 ||
+            Math.abs(dc.mesh.position.z - npc.mesh.position.z) > 16) continue;
         if (aheadDistance(npc, dc.mesh.position.x, dc.mesh.position.z, 11, 1.9) >= 0) {
           target = 0; blockedByPlayerOrParked = true;
           break;
@@ -1778,10 +3029,8 @@
   function updateMission() {
     var target = inCar ? car.position : player.position;
     var dist = Math.hypot(target.x - checkpoint.position.x, target.z - checkpoint.position.z);
-    $("mission").textContent = "🏁 Checkpoint: " +
-      (checkpointDistrict ? checkpointDistrict.name + " • " : "") +
-      "noch " + Math.round(dist) + " m • +$" + checkpointReward +
-      (missionsDone ? "  •  Erledigt: " + missionsDone : "");
+    $("mission").textContent = storyObjectiveText() +
+      "  |  🏁 Checkpoint " + Math.round(dist) + " m • +$" + checkpointReward;
     if (dist < 3.8) {
       missionsDone++;
       var reward = checkpointReward;
@@ -1789,7 +3038,9 @@
       health = clamp(health + 12, 0, 100);
       if (stars > 0 && missionsDone % 2 === 0) stars--;
       toast("🎉 Checkpoint! +$" + reward);
+      sfx(990, 0.16, "sine", 0.7);
       placeCheckpoint(false);
+      saveStory();
       updateHud();
     }
   }
@@ -1815,7 +3066,26 @@
   function animate() {
     requestAnimationFrame(animate);
     var dt = Math.min(clock.getDelta(), 0.05);
-    if (started && !paused && !mapOpen) {
+    animTime += dt;
+    // Wasser + Wolken bewegen sich immer (auch im Menü hübsch)
+    if (water) {
+      water.position.y = -0.3 + Math.sin(animTime * 0.9) * 0.07;
+      if (waterBase && water.geometry.attributes && water.geometry.attributes.position) {
+        var wp = water.geometry.attributes.position;
+        for (var wi = 0; wi < wp.count; wi++) {
+          var wx = waterBase[wi * 3], wy = waterBase[wi * 3 + 1];
+          wp.array[wi * 3 + 2] = Math.sin(wx * 0.018 + animTime * 1.1) * 0.32 +
+                                 Math.cos(wy * 0.022 + animTime * 0.8) * 0.26;
+        }
+        wp.needsUpdate = true;
+      }
+    }
+    clouds.forEach(function (cloud, i) {
+      cloud.position.x += dt * (1.1 + (i % 4) * 0.35);
+      if (cloud.position.x > 760) cloud.position.x = -700;
+    });
+    if (started) updateAudio();
+    if (started && !paused && !mapOpen && !settingsOpen && !dialogOpen && !endingOpen) {
       elapsed += dt;
       crashCooldown -= dt; starCooldown -= dt; waterToastCooldown -= dt;
       if (toastTimer > 0) {
@@ -1826,7 +3096,19 @@
 
       if (inCar) updateCar(dt); else updatePlayer(dt);
       updateNpcs(dt);
+      updateStory(dt);
       updateMission();
+      cullTimer -= dt;
+      if (cullTimer <= 0) { cullTimer = 0.45; updateCulling(); }
+      if (headlight) {
+        if (inCar) {
+          headlight.intensity = 1.5;
+          headlight.position.set(car.position.x + Math.sin(carAngle) * 2.4,
+            car.position.y + 1.1, car.position.z + Math.cos(carAngle) * 2.4);
+          headlight.target.position.set(car.position.x + Math.sin(carAngle) * 34,
+            car.position.y + 0.2, car.position.z + Math.cos(carAngle) * 34);
+        } else headlight.intensity = 0;
+      }
       checkDistrict();
       updateCamera(dt);
       drawMinimap();
@@ -1846,29 +3128,52 @@
       checkpoint.userData.ring.rotation.z += dt * 1.4;
       checkpoint.userData.star.rotation.y += dt * 2.4;
       checkpoint.userData.star.position.y = 3.4 + Math.sin(elapsed * 2.6) * 0.4;
-      water.position.y = -0.3 + Math.sin(elapsed * 0.9) * 0.07;
+      if (storyMarker && storyMarker.visible) {
+        storyMarker.userData.ring.rotation.z -= dt * 1.8;
+        storyMarker.userData.star.rotation.y += dt * 3;
+        storyMarker.userData.star.position.y = 4 + Math.sin(elapsed * 3.1) * 0.45;
+      }
     }
     renderer.render(scene, camera);
   }
 
   /* ---------------- Eingaben ---------------- */
   function setPaused(p) {
-    if (!started || mapOpen) return;
-    paused = p;
-    $("pauseOverlay").style.display = paused ? "flex" : "none";
+    if (!started) return;
+    setSettingsOpen(p);
   }
 
   function initInput() {
     addEventListener("keydown", function (e) {
       if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.code) >= 0) e.preventDefault();
+      if (dialogOpen && (e.code === "Enter" || e.code === "Space")) {
+        e.preventDefault();
+        if (!e.repeat) nextDialogLine(false);
+        return;
+      }
+      if (endingOpen && (e.code === "Escape" || e.code === "Enter")) {
+        endingOpen = false; $("endingOverlay").style.display = "none"; return;
+      }
       keys[e.code] = true;
       if (!started) return;
-      if (e.code === "KeyM" && !e.repeat) { setMapOpen(!mapOpen); return; }
-      if (e.code === "Escape" && mapOpen) { setMapOpen(false); return; }
-      if (mapOpen) return;
+      if (e.code === "KeyM" && !e.repeat) {
+        if (settingsOpen) setSettingsOpen(false);
+        setMapOpen(!mapOpen);
+        return;
+      }
+      if (e.code === "Escape") {
+        if (mapOpen) { setMapOpen(false); return; }
+        setSettingsOpen(!settingsOpen);
+        return;
+      }
+      if (e.code === "KeyP" && !e.repeat) {
+        if (mapOpen) setMapOpen(false);
+        setSettingsOpen(!settingsOpen);
+        return;
+      }
+      if (mapOpen || settingsOpen || dialogOpen || endingOpen) return;
       if (e.code === "KeyE" && !e.repeat) toggleCar();
-      if (e.code === "KeyP" || e.code === "Escape") setPaused(!paused);
-      if (e.code === "KeyR" && !e.repeat) { resetGame(); setPaused(false); toast("↺ Neustart!"); }
+      if (e.code === "KeyR" && !e.repeat) { resetGame(); toast("↺ Neustart!"); }
     });
     addEventListener("keyup", function (e) { keys[e.code] = false; });
     addEventListener("blur", function () { keys = {}; });
@@ -1878,9 +3183,10 @@
       dragging = true; lastX = e.clientX; lastY = e.clientY;
     });
     addEventListener("pointermove", function (e) {
-      if (!dragging || !started || paused || mapOpen) return;
-      camYaw -= (e.clientX - lastX) * 0.0055;
-      camPitch = clamp(camPitch + (e.clientY - lastY) * 0.004, 0.06, 1.15);
+      if (!dragging || !started || paused || mapOpen || settingsOpen || dialogOpen) return;
+      var sens = settings.mouse / 100;
+      camYaw -= (e.clientX - lastX) * 0.0055 * sens;
+      camPitch = clamp(camPitch + (e.clientY - lastY) * 0.004 * sens * (settings.invertY ? -1 : 1), 0.06, 1.15);
       lastX = e.clientX; lastY = e.clientY;
     });
     addEventListener("pointerup", function () { dragging = false; });
@@ -1903,10 +3209,12 @@
     bindTouch("tUp", "KeyW"); bindTouch("tDown", "KeyS");
     bindTouch("tLeft", "KeyA"); bindTouch("tRight", "KeyD");
     bindTouch("tJump", "Space"); bindTouch("tSprint", "ShiftLeft");
-    $("tE").addEventListener("touchstart", function (e) { e.preventDefault(); if (started && !paused && !mapOpen) toggleCar(); }, { passive: false });
-    $("tE").addEventListener("mousedown", function () { if (started && !paused && !mapOpen) toggleCar(); });
-    $("tMap").addEventListener("touchstart", function (e) { e.preventDefault(); setMapOpen(!mapOpen); }, { passive: false });
-    $("tMap").addEventListener("mousedown", function () { setMapOpen(!mapOpen); });
+    $("tE").addEventListener("touchstart", function (e) { e.preventDefault(); if (started && !paused && !mapOpen && !dialogOpen) toggleCar(); }, { passive: false });
+    $("tE").addEventListener("mousedown", function () { if (started && !paused && !mapOpen && !dialogOpen) toggleCar(); });
+    $("tMap").addEventListener("touchstart", function (e) { e.preventDefault(); if (!dialogOpen) setMapOpen(!mapOpen); }, { passive: false });
+    $("tMap").addEventListener("mousedown", function () { if (!dialogOpen) setMapOpen(!mapOpen); });
+    $("tSettings").addEventListener("touchstart", function (e) { e.preventDefault(); if (!dialogOpen) setSettingsOpen(!settingsOpen); }, { passive: false });
+    $("tSettings").addEventListener("mousedown", function () { if (!dialogOpen) setSettingsOpen(!settingsOpen); });
     $("mapClose").addEventListener("click", function () { setMapOpen(false); });
 
     $("startBtn").addEventListener("click", function () {
@@ -1915,11 +3223,18 @@
       $("hud").style.display = "block";
       $("touch").classList.add("on");
       clock.getDelta();
+      initAudio();
+      applySettings();
       updateHud();
-      toast("🌇 Willkommen in Neon Coast! Taste M = Karte");
+      updateCulling();
+      if (!story.finished && activeMission()) {
+        startMission(story.index, false);
+      } else {
+        toast("🌇 Free Roam in Neon Coast! M = Karte & Missionen");
+      }
     });
-    $("resumeBtn").addEventListener("click", function () { setPaused(false); });
-    $("restartBtn").addEventListener("click", function () { resetGame(); setPaused(false); });
+    $("resumeBtn").addEventListener("click", function () { setSettingsOpen(false); sfx(700, 0.08, "sine", 0.5); });
+    $("restartBtn").addEventListener("click", function () { resetGame(); toast("↺ Neustart!"); });
 
     addEventListener("resize", function () {
       camera.aspect = innerWidth / innerHeight;
@@ -1933,9 +3248,25 @@
   spawnActors();
   clock = new THREE.Clock();
   initInput();
+  bindSettingsUi();
+  applySettings();
+  setupStoryStage();
   updateHud();
+  updateCulling();
   camera.position.set(48, 11, 46);
   camera.lookAt(player.position.x, 2, player.position.z);
+  // Kleine Test-Schnittstelle (für automatisierte Checks, im Spiel unsichtbar)
+  window.__neon = {
+    driveCars: driveCars, npcCars: npcCars, peds: peds, story: story, STORY: STORY,
+    settings: settings, player: player, scene: scene,
+    startMission: startMission, setupStoryStage: setupStoryStage,
+    isOnLand: isOnLand, districtAt: districtAt,
+    getState: function () {
+      return { money: money, inCar: inCar, carSpeed: carSpeed, started: started,
+               dialogOpen: dialogOpen, endingOpen: endingOpen, settingsOpen: settingsOpen,
+               mapOpen: mapOpen, currentCarName: currentCar ? currentCar.name : null };
+    }
+  };
   animate();
 })();
 </script>
