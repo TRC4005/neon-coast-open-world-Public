@@ -10,7 +10,7 @@
   #game { position: fixed; inset: 0; }
   canvas.webgl { display: block; }
   #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
-  #topbar { position: absolute; top: 14px; right: 16px; text-align: right; text-shadow: 0 2px 8px rgba(0,0,0,.65); line-height: 1.25; }
+  #topbar { position: absolute; top: 86px; right: 16px; text-align: right; text-shadow: 0 2px 8px rgba(0,0,0,.65); line-height: 1.25; }
   #stars { font-size: 26px; letter-spacing: 3px; color: #ffd94d; min-height: 32px; }
   #stars .off { color: rgba(255,255,255,.28); }
   #money { font-size: 30px; font-weight: 800; color: #7dff9a; }
@@ -52,7 +52,7 @@
   #tE { right: 18px; bottom: 150px; font-size: 19px; }
   #tJump { right: 92px; bottom: 84px; font-size: 15px; }
   #tSprint { right: 18px; bottom: 66px; font-size: 13px; }
-  #tMap { right: 18px; top: 128px; font-size: 15px; width: 56px; height: 56px; }
+  #tMap { right: 18px; top: 198px; font-size: 15px; width: 56px; height: 56px; }
   .tabs { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:0 0 14px; }
   .tabbtn { pointer-events:auto; cursor:pointer; border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.10); color:#fff; border-radius:999px; padding:9px 20px; font-size:16px; font-weight:800; }
   .tabbtn.active { background:linear-gradient(90deg,#ffe66d,#ff7ac8); color:#2a0a3a; border-color:transparent; }
@@ -78,19 +78,38 @@
   #dialogHint { font-size:13px; color:#bdb2e8; margin-top:10px; }
   #endingOverlay { display:none; z-index:45; }
   #storyTimer { position:absolute; top:58px; left:50%; transform:translateX(-50%); background:rgba(120,20,60,.72); border:1px solid #ffe66d; padding:6px 16px; border-radius:999px; font-size:18px; font-weight:900; display:none; }
-  #tSettings { right:18px; top:196px; font-size:15px; width:56px; height:56px; }
-  #hudSettingsBtn { position:absolute; left:16px; top:60px; pointer-events:auto; cursor:pointer;
-    border:1px solid rgba(255,255,255,.55); background:rgba(20,10,45,.68); color:#fff;
-    border-radius:999px; padding:9px 16px; font-size:15px; font-weight:800;
-    text-shadow:0 1px 4px rgba(0,0,0,.6); box-shadow:0 4px 16px rgba(0,0,0,.4); }
-  #hudSettingsBtn:hover { background:rgba(255,122,200,.75); }
+  #tSettings { right:18px; top:266px; font-size:15px; width:56px; height:56px; }
+  #tHorn { right:92px; bottom:150px; font-size:13px; }
+  /* Fester Einstellungen-Button: bewusst AUSSERHALB von HUD/Startpanel,
+     damit ihn weder Canvas noch HUD noch Start-Overlay verdecken können. */
+  #hudSettingsBtn { position:fixed !important; right:14px; top:14px; z-index:9999;
+    display:flex !important; visibility:visible !important; opacity:1 !important;
+    align-items:center; justify-content:center; pointer-events:auto !important;
+    cursor:pointer; min-width:196px; min-height:58px; padding:13px 22px;
+    border:3px solid #fff; background:linear-gradient(90deg,#ff7ac8,#ff9a5c); color:#2a0a3a;
+    border-radius:999px; font-size:19px; font-weight:900; line-height:1;
+    text-shadow:none; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 24px rgba(255,122,200,.55);
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  #hudSettingsBtn:hover, #hudSettingsBtn:active { filter:brightness(1.12); transform:scale(1.03); }
   #startSettingsBtn { margin-left:10px; }
-  @media (max-width:640px) { #hudSettingsBtn { top:92px; left:8px; padding:7px 12px; font-size:13px; } }
+  #versionLabel { display:inline-block; margin:2px 0 14px; padding:7px 16px; border-radius:999px;
+    background:linear-gradient(90deg,rgba(255,230,109,.24),rgba(255,122,200,.24));
+    border:1px solid rgba(255,230,109,.75); color:#ffe66d; font-size:15px; font-weight:900;
+    letter-spacing:.4px; text-shadow:0 1px 5px rgba(0,0,0,.65); }
+  #vignette { position:fixed; inset:0; z-index:6; pointer-events:none;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(255,190,120,0) 48%, rgba(35,8,55,.20) 78%, rgba(12,3,30,.48) 100%),
+      linear-gradient(180deg, rgba(80,35,140,.10), rgba(255,122,80,.08) 62%, rgba(30,8,55,.20)); }
+  @media (max-width:640px) {
+    #hudSettingsBtn { right:8px; top:8px; min-width:168px; min-height:54px; padding:11px 16px; font-size:16px; }
+    #topbar { top:72px; right:10px; }
+    #tMap { top:150px; } #tSettings { top:218px; }
+  }
   @media (max-width:640px) { .setRow { grid-template-columns:118px 1fr 44px; font-size:13px; } #dialogText{font-size:16px;} }
   @media (pointer: coarse) { #touch.on { display: block; } #minimapWrap { width: 118px; height: 118px; } #mapLegend { bottom: 140px; font-size: 10px; } }
   @media (max-width: 640px) {
     .controls { grid-template-columns: 1fr; }
-    #mission { font-size: 13px; top: 54px; }
+    #mission { font-size: 13px; top: 72px; }
     #district { font-size: 13px; top: 8px; left: 8px; }
     #money { font-size: 22px; } #stars { font-size: 19px; }
     #healthwrap { width: 120px; }
@@ -100,10 +119,11 @@
 </head>
 <body>
 <div id="game"></div>
+<div id="vignette" aria-hidden="true"></div>
+<button id="hudSettingsBtn" type="button" title="Einstellungen öffnen (P oder Esc)">⚙️ Einstellungen</button>
 
 <div id="hud">
   <div id="district">🌆 Downtown Neon</div>
-  <button id="hudSettingsBtn" title="Einstellungen (P)">⚙️ Einstellungen</button>
   <div id="mission">🏁 Fahre zum leuchtenden Checkpoint!</div>
   <div id="topbar">
     <div id="stars"></div>
@@ -121,7 +141,7 @@
 <div id="touch">
   <div class="tbtn" id="tUp">▲</div><div class="tbtn" id="tDown">▼</div>
   <div class="tbtn" id="tLeft">◀</div><div class="tbtn" id="tRight">▶</div>
-  <div class="tbtn" id="tE">Auto</div><div class="tbtn" id="tJump">Sprung</div>
+  <div class="tbtn" id="tE">Auto</div><div class="tbtn" id="tHorn">📣 Hupe</div><div class="tbtn" id="tJump">Sprung</div>
   <div class="tbtn" id="tSprint">Sprint</div><div class="tbtn" id="tMap">Karte</div>
   <div class="tbtn" id="tSettings">⚙️</div>
 </div>
@@ -130,19 +150,24 @@
   <div class="panel">
     <h1>NEON COAST</h1>
     <h2>Open World</h2>
+    <div id="versionLabel">Version 6 · Neue Grafik &amp; Sounds</div>
     <p>Willkommen in Neon Coast – jetzt als <b>Mega-Open-World mit Story</b>!
        Erkunde eine riesige Küstenwelt mit Downtown, Strand, Hafen, Vorstadt,
        Park, Hügeln, Flughafen, Industriegebiet, Rennstrecke, Feldern,
-       Bergdorf, Koralleninsel, Sonneninsel und Palmen-Keys. Über <b>40 Autos</b>
+       Bergdorf, Koralleninsel, Sonneninsel und Palmen-Keys. <b>49 Autos</b>
        stehen bereit. Spiele die <b>Story „Das Festival der Lichter“</b> mit
        Kapiteln und Ende oder fahre frei zu Checkpoints. Mit <b>M</b> öffnest du
-       Karte und Missionen, mit <b>P/Esc</b> die Einstellungen.</p>
+       Karte und Missionen. Der große <b>⚙️ Einstellungen-Button oben rechts</b>
+       ist immer sichtbar – dort stellst du Ton, Grafik und Steuerung ein.
+       Neu: <b>Schritte, Motor, Tür, Anlasser, Hupe, Bremsen, Crash, Wind,
+       Wellen und Vögel</b> als Sounds.</p>
     <div class="controls">
       <div><b>W A S D</b> Laufen / Fahren</div>
       <div><b>Maus ziehen</b> Kamera drehen</div>
       <div><b>Shift</b> Sprinten</div>
       <div><b>Leertaste</b> Springen</div>
       <div><b>E</b> Nächstes Auto ein-/aussteigen</div>
+      <div><b>H</b> Hupe (im Auto)</div>
       <div><b>M</b> Karte / Missionen / Story</div>
       <div><b>P / Esc</b> Einstellungen &amp; Pause</div>
       <div><b>Enter / Klick</b> Dialog weiter</div>
@@ -168,12 +193,12 @@
     <div class="tabpage active" id="set-audio">
       <div class="setRow"><label>Gesamtlautstärke</label><input type="range" id="setMaster" min="0" max="100" step="1"><output id="outMaster"></output></div>
       <div class="setRow"><label>Musik</label><input type="range" id="setMusic" min="0" max="100" step="1"><output id="outMusic"></output></div>
-      <div class="setRow"><label>Motor</label><input type="range" id="setEngine" min="0" max="100" step="1"><output id="outEngine"></output></div>
-      <div class="setRow"><label>Effekte</label><input type="range" id="setSfx" min="0" max="100" step="1"><output id="outSfx"></output></div>
+      <div class="setRow"><label>Motor &amp; Wind</label><input type="range" id="setEngine" min="0" max="100" step="1"><output id="outEngine"></output></div>
+      <div class="setRow"><label>Effekte (Schritte/Hupe)</label><input type="range" id="setSfx" min="0" max="100" step="1"><output id="outSfx"></output></div>
       <div class="setRow"><label>Musik an</label><input type="checkbox" id="setMusicOn"><output></output></div>
       <div class="setRow"><label>Stumm</label><input type="checkbox" id="setMute"><output></output></div>
       <div style="text-align:center"><button class="menubtn" id="soundTestBtn">🔊 Sound testen</button></div>
-      <p class="small">Der Sound-Test spielt eine kleine Melodie und ein Motor-Aufheulen – so hörst du sofort, ob deine Lautstärken passen. Alle Regler wirken sofort.</p>
+      <p class="small">Der Sound-Test spielt Melodie, Schritte, Hupe und ein Motor-Aufheulen – so hörst du sofort, ob deine Lautstärken passen. Alle Regler wirken sofort.</p>
     </div>
     <div class="tabpage" id="set-video">
       <div class="setRow"><label>Grafikqualität</label><select id="setQuality">
@@ -183,7 +208,7 @@
       <div class="setRow"><label>Verkehrsdichte</label><input type="range" id="setTraffic" min="20" max="100" step="5"><output id="outTraffic"></output></div>
       <div class="setRow"><label>Texturqualität</label><select id="setTextureQuality">
         <option value="low">Niedrig – schnell</option><option value="medium">Mittel – empfohlen</option>
-        <option value="high">Hoch – scharf</option></select><output></output></div>
+        <option value="high">Hoch – scharf (Standard)</option></select><output></output></div>
       <div class="setRow"><label>Glow / Neon-Stärke</label><input type="range" id="setGlow" min="0" max="200" step="5"><output id="outGlow"></output></div>
       <div class="setRow"><label>Schatten</label><input type="checkbox" id="setShadows"><output></output></div>
       <div style="text-align:center"><button class="menubtn" id="fullscreenBtn">⛶ Vollbild an/aus</button></div>
@@ -194,6 +219,7 @@
       <div class="setRow"><label>Kamera Y umkehren</label><input type="checkbox" id="setInvertY"><output></output></div>
       <div class="controls" style="margin-bottom:4px">
         <div><b>W A S D</b> Laufen / Fahren</div><div><b>E</b> Auto ein-/aussteigen</div>
+        <div><b>H</b> Hupe (im Auto)</div><div><b>⚙️ Button</b> Einstellungen oben rechts</div>
         <div><b>M</b> Karte &amp; Missionen</div><div><b>P / Esc</b> Einstellungen</div>
         <div><b>Shift</b> Sprinten</div><div><b>Leertaste</b> Springen</div>
         <div><b>Enter</b> Dialog weiter</div><div><b>R</b> Neustart</div>
@@ -455,23 +481,38 @@
   function storageSet(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
   }
+  var GAME_VERSION = "Version 6 · Neue Grafik & Sounds";
   var DEFAULT_SETTINGS = {
-    master: 80, music: 55, engine: 70, sfx: 80, mute: false, musicOn: true,
-    quality: "medium", textureQuality: "medium", glow: 100,
+    master: 90, music: 65, engine: 88, sfx: 92, mute: false, musicOn: true,
+    quality: "medium", textureQuality: "high", glow: 120,
     fov: 62, traffic: 75, shadows: true,
-    mouse: 100, invertY: false
+    mouse: 100, invertY: false, v6Defaults: true
   };
   var settings = {};
   (function loadSettings() {
     var saved = storageGet("neonCoastSettingsV1") || {};
     for (var k in DEFAULT_SETTINGS) settings[k] = (k in saved) ? saved[k] : DEFAULT_SETTINGS[k];
+    // Einmaliges V6-Upgrade: Wer noch alte, leise/unscharfe Einstellungen
+    // gespeichert hat, bekommt hörbare Sounds + scharfe Texturen als neuen
+    // Standard. Danach bleiben eigene Änderungen wieder vollständig erhalten.
+    if (!saved.v6Defaults) {
+      settings.master = Math.max(settings.master || 0, DEFAULT_SETTINGS.master);
+      settings.music = Math.max(settings.music || 0, DEFAULT_SETTINGS.music);
+      settings.engine = Math.max(settings.engine || 0, DEFAULT_SETTINGS.engine);
+      settings.sfx = Math.max(settings.sfx || 0, DEFAULT_SETTINGS.sfx);
+      if (settings.quality === "low") settings.quality = "medium";
+      settings.textureQuality = "high";
+      settings.glow = Math.max(settings.glow || 0, DEFAULT_SETTINGS.glow);
+      settings.shadows = true;
+      settings.v6Defaults = true;
+    }
   })();
   function saveSettings() { storageSet("neonCoastSettingsV1", settings); }
   var QUALITY = {
     low:    { pixel: 1,   shadow: 0,    fogNear: 90,  fogFar: 330, view: 190, label: "Niedrig" },
-    medium: { pixel: 1.4, shadow: 1024, fogNear: 140, fogFar: 480, view: 265, label: "Mittel" },
-    high:   { pixel: 1.8, shadow: 2048, fogNear: 190, fogFar: 720, view: 440, label: "Hoch" },
-    ultra:  { pixel: 2,   shadow: 2048, fogNear: 240, fogFar: 950, view: 640, label: "Ultra" }
+    medium: { pixel: 1.65, shadow: 1536, fogNear: 165, fogFar: 640, view: 340, label: "Mittel" },
+    high:   { pixel: 2,   shadow: 2048, fogNear: 210, fogFar: 820, view: 500, label: "Hoch" },
+    ultra:  { pixel: 2,   shadow: 2048, fogNear: 260, fogFar: 1050, view: 700, label: "Ultra" }
   };
   function qualityCfg() { return QUALITY[settings.quality] || QUALITY.medium; }
 
@@ -570,10 +611,10 @@
     var f = glowFactor();
     glowMats.forEach(function (g) { g.mat.opacity = clamp(g.opacity * f, 0, 1); });
     glowBasicMats.forEach(function (g) {
-      var s = 0.35 + 0.65 * f;
+      var s = 0.55 + 0.75 * f;
       g.mat.color.setRGB(g.color.r * s, g.color.g * s, g.color.b * s);
     });
-    facadeMats.forEach(function (m) { m.emissiveIntensity = 0.25 + 0.75 * f; });
+    facadeMats.forEach(function (m) { m.emissiveIntensity = 0.45 + 0.95 * f; });
   }
   function addBox(x, y, z, sx, sy, sz, material, cast, ry) {
     var m = new THREE.Mesh(GEO.box, material);
@@ -969,7 +1010,7 @@
       TEXCLONES.push(t);
       var m = new THREE.MeshLambertMaterial({
         map: t, emissive: 0x776688, emissiveMap: t,
-        emissiveIntensity: 0.25 + 0.75 * glowFactor()
+        emissiveIntensity: 0.45 + 0.95 * glowFactor()
       });
       FACADECACHE[key] = m;
       facadeMats.push(m);
@@ -996,13 +1037,14 @@
     var c = document.createElement("canvas"); c.width = 16; c.height = 512;
     var g = c.getContext("2d");
     var grad = g.createLinearGradient(0, 0, 0, 512);
-    grad.addColorStop(0.0, "#1d0f4a");
-    grad.addColorStop(0.30, "#4a2480");
-    grad.addColorStop(0.52, "#93358f");
-    grad.addColorStop(0.68, "#e34e8c");
-    grad.addColorStop(0.82, "#ff8a4d");
-    grad.addColorStop(0.94, "#ffc46b");
-    grad.addColorStop(1.0, "#ffe9b3");
+    grad.addColorStop(0.0, "#120735");
+    grad.addColorStop(0.24, "#35156f");
+    grad.addColorStop(0.45, "#762b91");
+    grad.addColorStop(0.62, "#c93a8d");
+    grad.addColorStop(0.76, "#ff5f7e");
+    grad.addColorStop(0.88, "#ff8a4d");
+    grad.addColorStop(0.96, "#ffc46b");
+    grad.addColorStop(1.0, "#fff0bd");
     g.fillStyle = grad; g.fillRect(0, 0, 16, 512);
     var t = new THREE.CanvasTexture(c);
     if (THREE.sRGBEncoding !== undefined) t.encoding = THREE.sRGBEncoding;
@@ -1015,7 +1057,7 @@
     initFacadeMats();
     scene = new THREE.Scene();
     var qc = qualityCfg();
-    scene.fog = new THREE.Fog(0xc96a92, qc.fogNear, qc.fogFar);
+    scene.fog = new THREE.Fog(0xd97aa5, qc.fogNear, qc.fogFar);
 
     camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.1, 2400);
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -1024,7 +1066,7 @@
     renderer.shadowMap.enabled = settings.shadows && qc.shadow > 0;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if (THREE.ACESFilmicToneMapping !== undefined) renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.2;
     if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.domElement.className = "webgl";
     $("game").appendChild(renderer.domElement);
@@ -1038,11 +1080,16 @@
       new THREE.MeshBasicMaterial({ color: 0xffd98a, fog: false }));
     sun.position.set(620, 95, -340); sun.lookAt(0, 20, 0);
     scene.add(sun);
-    var sunGlow = new THREE.Mesh(new THREE.CircleGeometry(86, 40),
-      registerGlow(new THREE.MeshBasicMaterial({ color: 0xff9a5c, transparent: true, opacity: 0.35, fog: false }), 0.35));
+    var sunGlow = new THREE.Mesh(new THREE.CircleGeometry(92, 40),
+      registerGlow(new THREE.MeshBasicMaterial({ color: 0xff9a5c, transparent: true, opacity: 0.42, fog: false }), 0.42));
     sunGlow.position.copy(sun.position).multiplyScalar(0.99); sunGlow.lookAt(0, 20, 0);
     scene.add(sunGlow);
+    var sunHalo = new THREE.Mesh(new THREE.CircleGeometry(150, 40),
+      registerGlow(new THREE.MeshBasicMaterial({ color: 0xff6fae, transparent: true, opacity: 0.16, fog: false }), 0.16));
+    sunHalo.position.copy(sun.position).multiplyScalar(0.985); sunHalo.lookAt(0, 20, 0);
+    scene.add(sunHalo);
     sky.userData.noCull = true; sun.userData.noCull = true; sunGlow.userData.noCull = true;
+    sunHalo.userData.noCull = true;
     // Sterne + Wolken für mehr Himmel-Tiefe
     var starGeo = new THREE.BufferGeometry();
     var starPos = [];
@@ -1074,17 +1121,20 @@
     scene.add(headlight);
     scene.add(headlight.target);
 
-    scene.add(new THREE.HemisphereLight(0xffd2e8, 0x3a4a72, 0.92));
-    sunLight = new THREE.DirectionalLight(0xffb37a, 1.25);
+    scene.add(new THREE.HemisphereLight(0xffe0f0, 0x354a78, 1.02));
+    sunLight = new THREE.DirectionalLight(0xffb37a, 1.42);
     sunLight.position.set(90, 110, -55);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(Math.max(512, qc.shadow), Math.max(512, qc.shadow));
     sunLight.shadow.camera.left = -110; sunLight.shadow.camera.right = 110;
     sunLight.shadow.camera.top = 110; sunLight.shadow.camera.bottom = -110;
     sunLight.shadow.camera.far = 520;
+    sunLight.shadow.bias = -0.00035;
+    if ("normalBias" in sunLight.shadow) sunLight.shadow.normalBias = 0.035;
+    if ("radius" in sunLight.shadow) sunLight.shadow.radius = 4;
     scene.add(sunLight);
     scene.add(sunLight.target);
-    scene.add(new THREE.AmbientLight(0x7766bb, 0.32));
+    scene.add(new THREE.AmbientLight(0x8a76cc, 0.36));
 
     buildGround();
     buildRoads();
@@ -1106,7 +1156,7 @@
   function buildGround() {
     // Meer überall unter dem Land
     water = new THREE.Mesh(new THREE.PlaneGeometry(2600, 1900, 44, 30),
-      new THREE.MeshPhongMaterial({ map: TEX.water, color: 0x9fd4ff, shininess: 190, specular: 0xffc490, transparent: true, opacity: 0.95 }));
+      new THREE.MeshPhongMaterial({ map: TEX.water, color: 0x9fd4ff, shininess: 260, specular: 0xffd2a0, transparent: true, opacity: 0.95 }));
     water.rotation.x = -Math.PI / 2;
     water.position.set(60, -0.3, 0);
     water.userData.noCull = true;
@@ -1176,7 +1226,8 @@
       tex.repeat.set(1, Math.max(1, Math.round(len / 13)));
       var m = new THREE.Mesh(GEO.plane,
         s.kind === "path" ? texMat(TEX.sand, 0xd8c49a, s.w / 6, len / 6)
-                          : new THREE.MeshLambertMaterial({ map: tex }));
+                          // Nasser Asphalt: Sonnen-Specular gibt Straßen Tiefe/Glanz.
+                          : new THREE.MeshPhongMaterial({ map: tex, shininess: 105, specular: 0xffb37a }));
       m.rotation.set(-Math.PI / 2, 0, rotZ);
       m.position.set(cx, 0.045 + (idx % 5) * 0.0012, cz);
       m.scale.set(s.w, len, 1);
@@ -2099,9 +2150,9 @@
     var g = new THREE.Group();
     // Lack mit feiner Metallic-Textur, Glas mit Reflex-Textur
     var paint = new THREE.MeshPhongMaterial({ color: color, map: TEX.paint,
-      shininess: 110, specular: 0xaaaaaa });
+      shininess: 195, specular: 0xffffff });
     var glass = new THREE.MeshPhongMaterial({ map: TEX.glass,
-      shininess: 160, specular: 0xcce6ff });
+      shininess: 230, specular: 0xe6f4ff });
     var dark = mat(0x22222e);
     var chrome = new THREE.MeshPhongMaterial({ color: 0xd8dee8, shininess: 160, specular: 0xffffff });
     function part(geo, material, x, y, z, sx, sy, sz, rx) {
@@ -3135,12 +3186,28 @@
   }
 
 
-  /* ---------------- Audio (WebAudio, keine externen Dateien) ---------------- */
+  /* ---------------- Audio (WebAudio, keine externen Dateien) ----------------
+     Alles wird synthetisiert: Musik, Motor, Wind, Schritte auf
+     Asphalt/Gras/Sand/Beton, Sprung/Landung, Tür, Anlasser, Hupe,
+     Bremsquietschen, Crash, Wellen/Stadt-Ambient und Vögel.
+     Regler: Musik = Musik, Motor = Motor+Wind,
+     Effekte = Schritte/Hupe/Tür/Crash/Umgebung. */
   var audio = { ctx: null, master: null, music: null, engine: null, sfx: null,
-                engineOsc: null, engineOsc2: null, engineFilter: null,
-                nextChord: 0, chordIdx: 0, started: false };
+                engineOsc: null, engineOsc2: null, engineSub: null, engineFilter: null,
+                engineGain: null, windGain: null, windFilter: null,
+                ambientGain: null, ambientFilter: null, noiseBuffer: null,
+                nextChord: 0, chordIdx: 0, nextBirdAt: 0, started: false,
+                stepDistance: 0, stepSide: 1, lastHornAt: 0, lastBrakeAt: 0,
+                counts: { steps: 0, jumps: 0, lands: 0, doors: 0, starters: 0,
+                          horns: 0, brakes: 0, crashes: 0, birds: 0, tests: 0 } };
+  function resumeAudio() {
+    if (audio.ctx && audio.ctx.resume) {
+      var pr = audio.ctx.resume();
+      if (pr && pr.catch) pr.catch(function () {});
+    }
+  }
   function initAudio() {
-    if (audio.started) { if (audio.ctx && audio.ctx.resume) audio.ctx.resume(); return; }
+    if (audio.started) { resumeAudio(); return; }
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -3153,101 +3220,311 @@
       audio.engine.connect(audio.master);
       audio.sfx.connect(audio.master);
       audio.master.connect(audio.ctx.destination);
-      // Motor: zwei Oszillatoren durch Tiefpass, Lautstärke/Frequenz = Geschwindigkeit
+
+      // Gemeinsamer Noise-Puffer für Schritte, Wind, Wellen, Bremsen, Crash.
+      var sampleRate = audio.ctx.sampleRate || 44100;
+      audio.noiseBuffer = audio.ctx.createBuffer(1, sampleRate * 2, sampleRate);
+      var data = audio.noiseBuffer.getChannelData(0);
+      var last = 0;
+      for (var ni = 0; ni < data.length; ni++) {
+        var white = Math.random() * 2 - 1;
+        last = last * 0.72 + white * 0.28;      // etwas wärmer als reines Weißrauschen
+        data[ni] = clamp(last * 1.7, -1, 1);
+      }
+
+      // Motor: Sägezahn + Rechteck + Sub-Sinus durch Tiefpass.
       audio.engineFilter = audio.ctx.createBiquadFilter();
       audio.engineFilter.type = "lowpass";
-      audio.engineFilter.frequency.value = 420;
+      audio.engineFilter.frequency.value = 460;
       audio.engineFilter.connect(audio.engine);
       audio.engineOsc = audio.ctx.createOscillator();
-      audio.engineOsc.type = "sawtooth"; audio.engineOsc.frequency.value = 55;
+      audio.engineOsc.type = "sawtooth"; audio.engineOsc.frequency.value = 58;
       audio.engineOsc2 = audio.ctx.createOscillator();
-      audio.engineOsc2.type = "square"; audio.engineOsc2.frequency.value = 28;
+      audio.engineOsc2.type = "square"; audio.engineOsc2.frequency.value = 29;
+      audio.engineSub = audio.ctx.createOscillator();
+      audio.engineSub.type = "sine"; audio.engineSub.frequency.value = 29;
       var eg = audio.ctx.createGain(); eg.gain.value = 0;
-      audio.engineOsc.connect(eg); audio.engineOsc2.connect(eg);
+      audio.engineOsc.connect(eg); audio.engineOsc2.connect(eg); audio.engineSub.connect(eg);
       eg.connect(audio.engineFilter);
       audio.engineGain = eg;
-      audio.engineOsc.start(); audio.engineOsc2.start();
+      audio.engineOsc.start(); audio.engineOsc2.start(); audio.engineSub.start();
+
+      // Wind: gefiltertes Rauschen, Lautstärke steigt mit Tempo (Motor-Regler).
+      var windSrc = audio.ctx.createBufferSource();
+      windSrc.buffer = audio.noiseBuffer; windSrc.loop = true; windSrc.playbackRate.value = 0.82;
+      audio.windFilter = audio.ctx.createBiquadFilter();
+      audio.windFilter.type = "bandpass"; audio.windFilter.frequency.value = 520;
+      if (audio.windFilter.Q) audio.windFilter.Q.value = 0.55;
+      audio.windGain = audio.ctx.createGain(); audio.windGain.gain.value = 0;
+      windSrc.connect(audio.windFilter); audio.windFilter.connect(audio.windGain);
+      audio.windGain.connect(audio.engine);
+      windSrc.start();
+
+      // Umgebung: Wellen/Stadt als sehr leises, tief gefiltertes Rauschen.
+      var ambSrc = audio.ctx.createBufferSource();
+      ambSrc.buffer = audio.noiseBuffer; ambSrc.loop = true; ambSrc.playbackRate.value = 0.48;
+      audio.ambientFilter = audio.ctx.createBiquadFilter();
+      audio.ambientFilter.type = "lowpass"; audio.ambientFilter.frequency.value = 420;
+      audio.ambientGain = audio.ctx.createGain(); audio.ambientGain.gain.value = 0;
+      ambSrc.connect(audio.ambientFilter); audio.ambientFilter.connect(audio.ambientGain);
+      audio.ambientGain.connect(audio.sfx);
+      ambSrc.start();
+
       audio.nextChord = audio.ctx.currentTime + 0.1;
+      audio.nextBirdAt = audio.ctx.currentTime + rand(4, 9);
       audio.started = true;
       applyVolumes();
+      resumeAudio();
     } catch (e) { /* Audio ist optional */ }
   }
   function applyVolumes() {
     if (!audio.started) return;
-    var m = settings.mute ? 0 : settings.master / 100;
-    audio.master.gain.value = m;
-    audio.music.gain.value = settings.musicOn ? settings.music / 100 * 0.5 : 0;
+    audio.master.gain.value = settings.mute ? 0 : settings.master / 100;
+    audio.music.gain.value = settings.musicOn ? settings.music / 100 * 0.58 : 0;
     audio.engine.gain.value = settings.engine / 100;
     audio.sfx.gain.value = settings.sfx / 100;
   }
-  function tone(freq, dur, type, vol, dest, when) {
+  function tone(freq, dur, type, vol, dest, when, freqEnd) {
     if (!audio.started) return;
     var t = when || audio.ctx.currentTime;
     var o = audio.ctx.createOscillator();
     var g = audio.ctx.createGain();
     o.type = type || "sine";
     o.frequency.setValueAtTime(freq, t);
+    if (freqEnd) o.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t + dur);
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vol || 0.4, t + 0.02);
+    g.gain.linearRampToValueAtTime(vol || 0.4, t + Math.min(0.025, dur * 0.25));
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(dest || audio.sfx);
     o.start(t); o.stop(t + dur + 0.05);
   }
-  function sfx(freq, dur, type, vol) { tone(freq, dur, type, (vol || 0.5) * 0.35, audio.sfx); }
-  function menuClick(freq) { sfx(freq || 720, 0.07, "sine", 0.45); }
-  // Sound-Test: kleine Melodie + Motor-Aufheulen (nutzt Musik-/Effekt-/Motor-Regler)
+  function noiseBurst(dur, filterType, freq, vol, dest, when, freqEnd, q) {
+    if (!audio.started || !audio.noiseBuffer) return;
+    var t = when || audio.ctx.currentTime;
+    var src = audio.ctx.createBufferSource();
+    src.buffer = audio.noiseBuffer;
+    src.loop = true;
+    src.playbackRate.value = rand(0.92, 1.08);
+    var filter = audio.ctx.createBiquadFilter();
+    filter.type = filterType || "lowpass";
+    filter.frequency.setValueAtTime(freq || 800, t);
+    if (freqEnd) filter.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + dur);
+    if (filter.Q) filter.Q.value = q || 0.8;
+    var g = audio.ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol || 0.2, t + Math.min(0.02, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(filter); filter.connect(g); g.connect(dest || audio.sfx);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+  function sfx(freq, dur, type, vol) { tone(freq, dur, type, (vol || 0.5) * 0.42, audio.sfx); }
+  function menuClick(freq) { sfx(freq || 720, 0.08, "sine", 0.55); }
+
+  function surfaceAt(x, z) {
+    if ((x >= BRIDGE.x1 && x <= BRIDGE.x2 && Math.abs(z - BRIDGE.z) <= BRIDGE.halfW + 1) ||
+        onCauseway(x, z)) return "asphalt";
+    for (var i = 0; i < ROAD_SEGMENTS.length; i++) {
+      var r = ROAD_SEGMENTS[i];
+      if (r.kind !== "path" &&
+          distToSegment(x, z, r.x1, r.z1, r.x2, r.z2) <= r.w / 2 + 0.35) return "asphalt";
+    }
+    var d = districtAt(x, z).name;
+    var islandQ = Math.pow((x - ISLAND.x) / ISLAND.rx, 2) + Math.pow((z - ISLAND.z) / ISLAND.rz, 2);
+    var island2Q = Math.pow((x - ISLAND2.x) / ISLAND2.rx, 2) + Math.pow((z - ISLAND2.z) / ISLAND2.rz, 2);
+    var islandEdge = (islandQ > 0.68 && islandQ < 1.2) || (island2Q > 0.72 && island2Q < 1.2);
+    if (d === "Palmenstrand" || x >= 96 && x <= 122 || islandEdge) return "sand";
+    if (d === "Downtown Neon" || d === "Hafen Süd" || d === "Industrie Nord" ||
+        d === "Flughafen Nord" || d === "Rennstrecke") return "concrete";
+    return "grass";
+  }
+  function playFootstep(surface, sprint, when) {
+    if (!audio.started) return surface;
+    audio.counts.steps++;
+    audio.stepSide *= -1;
+    var t = when || audio.ctx.currentTime;
+    var pitch = audio.stepSide > 0 ? 1 : 0.9;
+    if (surface === "sand") {
+      noiseBurst(0.17, "lowpass", 430 * pitch, sprint ? 0.24 : 0.19, audio.sfx, t, 260);
+      tone(82 * pitch, 0.09, "sine", 0.08, audio.sfx, t, 58);
+    } else if (surface === "grass") {
+      noiseBurst(0.14, "lowpass", 620 * pitch, sprint ? 0.22 : 0.17, audio.sfx, t, 340);
+      tone(96 * pitch, 0.08, "sine", 0.07, audio.sfx, t, 66);
+    } else if (surface === "concrete") {
+      noiseBurst(0.1, "bandpass", 1250 * pitch, sprint ? 0.27 : 0.22, audio.sfx, t, 760, 1.1);
+      tone(118 * pitch, 0.07, "triangle", 0.11, audio.sfx, t, 78);
+    } else { // Asphalt: klarer, härterer Schritt
+      noiseBurst(0.11, "bandpass", 980 * pitch, sprint ? 0.3 : 0.25, audio.sfx, t, 560, 0.9);
+      tone(104 * pitch, 0.08, "triangle", 0.13, audio.sfx, t, 70);
+    }
+    return surface;
+  }
+  function updateFootsteps(dt, moving, sprint, speed) {
+    if (!moving || !onGround || inCar) {
+      audio.stepDistance = Math.min(audio.stepDistance, 0.7);
+      return;
+    }
+    audio.stepDistance += speed * dt;
+    var stride = sprint ? 3.05 : 2.15;   // Sprint = schnellere Schrittfrequenz
+    if (audio.stepDistance >= stride) {
+      audio.stepDistance %= stride;
+      playFootstep(surfaceAt(player.position.x, player.position.z), sprint);
+    }
+  }
+  function jumpSound() {
+    if (!audio.started) return;
+    audio.counts.jumps++;
+    noiseBurst(0.16, "bandpass", 650, 0.13, audio.sfx, null, 1250, 0.8);
+    tone(210, 0.16, "sine", 0.1, audio.sfx, null, 330);
+  }
+  function landSound(surface, impact) {
+    if (!audio.started) return;
+    audio.counts.lands++;
+    var strength = clamp((impact || 7) / 9, 0.55, 1.35);
+    noiseBurst(0.18, surface === "grass" || surface === "sand" ? "lowpass" : "bandpass",
+      surface === "sand" ? 380 : surface === "grass" ? 560 : 900,
+      0.24 * strength, audio.sfx, null, 300, 0.9);
+    tone(88, 0.16, "sine", 0.18 * strength, audio.sfx, null, 52);
+  }
+  function doorSound(opening, when) {
+    if (!audio.started) return;
+    audio.counts.doors++;
+    var t = when || audio.ctx.currentTime;
+    noiseBurst(0.09, "bandpass", opening ? 1750 : 1350, 0.28, audio.sfx, t, 800, 1.4);
+    tone(opening ? 150 : 118, 0.14, "triangle", 0.2, audio.sfx, t + 0.035, 72);
+    noiseBurst(0.07, "bandpass", 2200, 0.16, audio.sfx, t + 0.1, 1100, 1.5);
+  }
+  function starterSound(when) {
+    if (!audio.started) return;
+    audio.counts.starters++;
+    var t = when || audio.ctx.currentTime;
+    for (var i = 0; i < 5; i++) {
+      tone(74 + i * 7, 0.09, "square", 0.13, audio.engine, t + i * 0.1, 58);
+      noiseBurst(0.07, "bandpass", 900, 0.08, audio.engine, t + i * 0.1, 520, 1.2);
+    }
+    var o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(62, t + 0.52);
+    o.frequency.exponentialRampToValueAtTime(205, t + 0.92);
+    o.frequency.exponentialRampToValueAtTime(86, t + 1.3);
+    g.gain.setValueAtTime(0, t + 0.52);
+    g.gain.linearRampToValueAtTime(0.22, t + 0.68);
+    g.gain.linearRampToValueAtTime(0, t + 1.35);
+    o.connect(g); g.connect(audio.engine);
+    o.start(t + 0.52); o.stop(t + 1.42);
+  }
+  function hornSound(when) {
+    initAudio();
+    if (!audio.started) return false;
+    var nowMs = Date.now();
+    if (!when && nowMs - audio.lastHornAt < 260) return false;
+    if (!when) audio.lastHornAt = nowMs;
+    audio.counts.horns++;
+    var t = when || audio.ctx.currentTime;
+    tone(370, 0.52, "triangle", 0.34, audio.sfx, t);
+    tone(466, 0.52, "triangle", 0.3, audio.sfx, t);
+    tone(185, 0.52, "square", 0.1, audio.sfx, t);
+    return true;
+  }
+  function brakeSound(strength) {
+    if (!audio.started) return false;
+    var nowMs = Date.now();
+    if (nowMs - audio.lastBrakeAt < 1100) return false;
+    audio.lastBrakeAt = nowMs;
+    audio.counts.brakes++;
+    var v = clamp(0.16 + (strength || 0.5) * 0.2, 0.16, 0.36);
+    noiseBurst(0.48, "bandpass", 2650, v, audio.sfx, null, 1750, 7);
+    noiseBurst(0.34, "bandpass", 3350, v * 0.55, audio.sfx, null, 2300, 8);
+    return true;
+  }
+  function crashSound(strength) {
+    if (!audio.started) return;
+    audio.counts.crashes++;
+    var v = clamp(0.35 + (strength || 0.5) * 0.55, 0.35, 0.9);
+    noiseBurst(0.5, "lowpass", 720, v, audio.sfx, null, 150);
+    noiseBurst(0.24, "bandpass", 1900, v * 0.42, audio.sfx, null, 650, 1.1);
+    tone(58, 0.48, "sine", v * 0.55, audio.sfx, null, 34);
+    tone(172, 0.2, "square", v * 0.16, audio.sfx, null, 82);
+  }
+  function birdSound(when) {
+    if (!audio.started) return;
+    audio.counts.birds++;
+    var t = when || audio.ctx.currentTime;
+    var base = rand(2100, 2900);
+    tone(base, 0.13, "sine", 0.045, audio.sfx, t, base * 1.28);
+    tone(base * 1.12, 0.11, "sine", 0.038, audio.sfx, t + 0.17, base * 0.92);
+    if (Math.random() < 0.65) tone(base * 0.96, 0.1, "sine", 0.032, audio.sfx, t + 0.33, base * 1.2);
+  }
+  // Sound-Test: Melodie + Schritte + Hupe + Tür/Anlasser/Motor.
   function soundTest() {
     initAudio();
     if (!audio.started) { toast("🔇 Sound ist in diesem Browser nicht verfügbar."); return; }
     applyVolumes();
+    audio.counts.tests++;
     var t = audio.ctx.currentTime;
-    [523, 659, 784].forEach(function (f, i) { tone(f, 0.34, "triangle", 0.3, audio.sfx, t + i * 0.14); });
-    tone(262, 0.7, "sine", 0.22, audio.music, t);
-    tone(392, 0.7, "sine", 0.16, audio.music, t + 0.05);
-    // Motor heult auf und wieder ab
-    var o = audio.ctx.createOscillator();
-    var g = audio.ctx.createGain();
-    o.type = "sawtooth";
-    o.frequency.setValueAtTime(58, t + 0.45);
-    o.frequency.exponentialRampToValueAtTime(230, t + 1.05);
-    o.frequency.exponentialRampToValueAtTime(72, t + 1.55);
-    g.gain.setValueAtTime(0, t + 0.45);
-    g.gain.linearRampToValueAtTime(0.16, t + 0.6);
-    g.gain.linearRampToValueAtTime(0, t + 1.6);
-    o.connect(g); g.connect(audio.engine);
-    o.start(t + 0.45); o.stop(t + 1.7);
-    toast("🔊 Sound-Test läuft – Melodie + Motor!");
+    [523, 659, 784].forEach(function (f, i) { tone(f, 0.34, "triangle", 0.34, audio.sfx, t + i * 0.14); });
+    tone(262, 0.72, "sine", 0.24, audio.music, t);
+    tone(392, 0.72, "sine", 0.18, audio.music, t + 0.05);
+    playFootstep("asphalt", false, t + 0.48);
+    playFootstep("grass", false, t + 0.82);
+    playFootstep("sand", true, t + 1.14);
+    hornSound(t + 1.48);
+    doorSound(true, t + 2.12);
+    starterSound(t + 2.38);
+    toast("🔊 Sound-Test: Melodie, Schritte, Hupe, Tür & Motor!");
   }
   function sfxFanfare() {
     if (!audio.started) return;
     var t = audio.ctx.currentTime;
-    [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.42, "triangle", 0.28, audio.sfx, t + i * 0.13); });
+    [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.42, "triangle", 0.32, audio.sfx, t + i * 0.13); });
   }
   function updateAudio() {
     if (!audio.started) return;
     var now = audio.ctx.currentTime;
-    if (!settings.musicOn) audio.nextChord = now + 0.1;   // kein Tonstau beim Wiedereinschalten
-    // Ruhige Synth-Schleife: Akkord-Pads + Bass + sanftes Arpeggio
+    if (!settings.musicOn) audio.nextChord = now + 0.1;
     var chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7], [164.8, 196, 246.9]];
     while (settings.musicOn && audio.nextChord < now + 0.4) {
       var chord = chords[audio.chordIdx % chords.length];
       var t = Math.max(audio.nextChord, now);
-      chord.forEach(function (f) { tone(f, 2.4, "triangle", 0.055, audio.music, t); });
-      tone(chord[0] / 2, 2.4, "sine", 0.11, audio.music, t);
-      tone(chord[2] * 2, 0.5, "sine", 0.035, audio.music, t + 0.6);
-      tone(chord[1] * 2, 0.5, "sine", 0.03, audio.music, t + 1.2);
+      chord.forEach(function (f) { tone(f, 2.4, "triangle", 0.07, audio.music, t); });
+      tone(chord[0] / 2, 2.4, "sine", 0.14, audio.music, t);
+      tone(chord[2] * 2, 0.5, "sine", 0.045, audio.music, t + 0.6);
+      tone(chord[1] * 2, 0.5, "sine", 0.04, audio.music, t + 1.2);
       audio.nextChord = t + 2.4;
       audio.chordIdx++;
     }
-    // Motor
-    var speedRatio = inCar && currentCar && !paused && !mapOpen && !dialogOpen
-      ? Math.abs(carSpeed) / Math.max(1, currentCar.maxSpeed) : 0;
-    var freq = 52 + speedRatio * 165 + (inCar && (keys.KeyW || keys.ArrowUp) ? 14 : 0);
-    audio.engineOsc.frequency.setTargetAtTime(freq, now, 0.08);
-    audio.engineOsc2.frequency.setTargetAtTime(freq / 2, now, 0.08);
-    audio.engineFilter.frequency.setTargetAtTime(360 + speedRatio * 900, now, 0.1);
+
+    var driving = inCar && currentCar && !paused && !mapOpen && !settingsOpen && !dialogOpen && !endingOpen;
+    var speedRatio = driving ? Math.abs(carSpeed) / Math.max(1, currentCar.maxSpeed) : 0;
+    var throttle = driving && (keys.KeyW || keys.ArrowUp) ? 1 : 0;
+    var braking = driving && (keys.KeyS || keys.ArrowDown) && carSpeed > 1 ? 1 : 0;
+    var freq = 58 + speedRatio * 215 + throttle * 34 - braking * 10;
+    audio.engineOsc.frequency.setTargetAtTime(freq, now, 0.07);
+    audio.engineOsc2.frequency.setTargetAtTime(freq / 2, now, 0.07);
+    audio.engineSub.frequency.setTargetAtTime(Math.max(28, freq / 2), now, 0.07);
+    audio.engineFilter.frequency.setTargetAtTime(430 + speedRatio * 1550 + throttle * 260, now, 0.09);
     audio.engineGain.gain.setTargetAtTime(
-      inCar && !paused && !mapOpen && !dialogOpen ? 0.05 + speedRatio * 0.1 : 0, now, 0.12);
+      driving ? 0.115 + speedRatio * 0.24 + throttle * 0.055 : 0, now, 0.1);
+    // Wind wird bei Tempo deutlich hörbar (Motor-Regler).
+    audio.windGain.gain.setTargetAtTime(driving ? Math.pow(speedRatio, 1.65) * 0.24 : 0, now, 0.16);
+    audio.windFilter.frequency.setTargetAtTime(420 + speedRatio * 980, now, 0.14);
+
+    // Umgebung: am Strand/auf Inseln Wellen, in der Stadt leises Stadtbrummen.
+    var pos = inCar && car ? car.position : player.position;
+    var districtName = currentDistrict ? currentDistrict.name : districtAt(pos.x, pos.z).name;
+    var coastal = districtName === "Palmenstrand" || districtName === "Koralleninsel" ||
+                  districtName === "Sonneninsel" || districtName === "Palmen-Keys" || pos.x > 78;
+    var city = districtName === "Downtown Neon" || districtName === "Hafen Süd" ||
+               districtName === "Industrie Nord" || districtName === "Flughafen Nord";
+    var ambientTarget = settingsOpen || dialogOpen ? 0.012 :
+      coastal ? 0.062 + Math.sin(now * 0.55) * 0.014 : city ? 0.03 : 0.02;
+    audio.ambientGain.gain.setTargetAtTime(Math.max(0, ambientTarget), now, 0.35);
+    audio.ambientFilter.frequency.setTargetAtTime(coastal ? 560 : city ? 300 : 390, now, 0.4);
+
+    if (now >= audio.nextBirdAt) {
+      audio.nextBirdAt = now + rand(7, 16);
+      if (!settingsOpen && !mapOpen && !dialogOpen && !endingOpen &&
+          (!inCar || Math.abs(carSpeed) < 7)) birdSound(now);
+    }
   }
 
   /* ---------------- Einstellungen & Menüs ---------------- */
@@ -3353,8 +3630,9 @@
       initAudio(); setSettingsOpen(true);
     });
     $("hudSettingsBtn").addEventListener("click", function () {
-      initAudio(); setSettingsOpen(true);
+      initAudio(); setSettingsOpen(!settingsOpen);
     });
+    if ($("versionLabel")) $("versionLabel").textContent = GAME_VERSION;
     $("fullscreenBtn").addEventListener("click", function () {
       menuClick(760);
       try {
@@ -3488,8 +3766,10 @@
         camYaw = carAngle + Math.PI;
         camDist = 14;
         $("carName").textContent = "🚗 " + dc.name + " · " + dc.label;
-        toast("🚗 " + dc.name + " – " + dc.tagline);
-        sfx(440, 0.12, "triangle", 0.6); sfx(660, 0.14, "triangle", 0.5);
+        toast("🚗 " + dc.name + " – " + dc.tagline + " · H = Hupe");
+        initAudio();
+        doorSound(true);
+        starterSound(audio.ctx ? audio.ctx.currentTime + 0.22 : null);
       }
     } else {
       currentCar.angle = carAngle;
@@ -3505,7 +3785,8 @@
       player.position.y = groundHeight(player.position.x, player.position.z);
       player.visible = true;
       camDist = 11;
-      sfx(520, 0.1, "triangle", 0.5);
+      initAudio();
+      doorSound(false);
     }
     $("speed").style.display = inCar ? "block" : "none";
   }
@@ -3556,14 +3837,24 @@
       player.rotation.y += diff * Math.min(1, dt * 12);
       walkPhase += dt * (sprint ? 13 : 9);
       animatePerson(playerParts, walkPhase, 0.65);
+      updateFootsteps(dt, true, sprint, speed);
     } else {
       animatePerson(playerParts, walkPhase, 0);
+      updateFootsteps(dt, false, sprint, 0);
     }
-    if (keys.Space && onGround) { playerVelY = 7.2; onGround = false; }
+    if (keys.Space && onGround) {
+      playerVelY = 7.2; onGround = false;
+      jumpSound();
+    }
     if (!onGround || jumpY > 0) {
+      var fallSpeed = Math.abs(playerVelY);
       playerVelY -= 22 * dt;
       jumpY += playerVelY * dt;
-      if (jumpY <= 0) { jumpY = 0; playerVelY = 0; onGround = true; }
+      if (jumpY <= 0) {
+        jumpY = 0; playerVelY = 0;
+        if (!onGround) landSound(surfaceAt(player.position.x, player.position.z), fallSpeed);
+        onGround = true;
+      }
     }
     collide(player.position, 0.6, oldPos);
     collideCars(player.position, 0.6, null);
@@ -3575,6 +3866,7 @@
     var gas = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
     var steer = (keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0);
     var maxF = currentCar.maxSpeed, maxR = -Math.max(8, currentCar.maxSpeed * 0.32);
+    if (gas < 0 && carSpeed > 11) brakeSound(clamp(carSpeed / Math.max(1, maxF), 0, 1));
     if (gas > 0) carSpeed += currentCar.accel * dt;
     else if (gas < 0) carSpeed -= (carSpeed > 0.5 ? 34 : currentCar.accel * 0.7) * dt;
     else carSpeed -= carSpeed * 0.55 * dt;
@@ -3596,7 +3888,7 @@
       crashCooldown = 1.2;
       health = clamp(health - 9, 5, 100);
       addStar(hitCar ? "Auto gerammt!" : "Unfall gebaut!");
-      sfx(110, 0.3, "sawtooth", 0.8);
+      crashSound(clamp(Math.abs(carSpeed) / Math.max(1, currentCar.maxSpeed), 0.25, 1));
       updateHud();
       carSpeed *= -0.25;
     } else if (hitWall || hitCar) {
@@ -3676,6 +3968,7 @@
           npc.mesh.position.distanceTo(car.position) < 3.6 && Math.abs(carSpeed) > 5) {
         crashCooldown = 1.4;
         health = clamp(health - 7, 5, 100);
+        crashSound(clamp(Math.abs(carSpeed) / Math.max(1, currentCar.maxSpeed), 0.25, 1));
         carSpeed *= 0.35;
         addStar("Auto gerammt!");
         updateHud();
@@ -3784,7 +4077,7 @@
       if (cullTimer <= 0) { cullTimer = 0.45; updateCulling(); }
       if (headlight) {
         if (inCar) {
-          headlight.intensity = 1.5 * (0.35 + 0.65 * glowFactor());
+          headlight.intensity = 1.85 * (0.35 + 0.65 * glowFactor());
           headlight.position.set(car.position.x + Math.sin(carAngle) * 2.4,
             car.position.y + 1.1, car.position.z + Math.cos(carAngle) * 2.4);
           headlight.target.position.set(car.position.x + Math.sin(carAngle) * 34,
@@ -3826,7 +4119,9 @@
   }
 
   function initInput() {
+    addEventListener("pointerdown", function () { initAudio(); });
     addEventListener("keydown", function (e) {
+      initAudio();
       if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.code) >= 0) e.preventDefault();
       if (dialogOpen && (e.code === "Enter" || e.code === "Space")) {
         e.preventDefault();
@@ -3857,6 +4152,11 @@
         return;
       }
       if (mapOpen || settingsOpen || dialogOpen || endingOpen) return;
+      if (e.code === "KeyH") {
+        if (inCar) hornSound();
+        else if (!e.repeat) toast("📣 Die Hupe geht im Auto – steig mit E ein!");
+        return;
+      }
       if (e.code === "KeyE" && !e.repeat) toggleCar();
       if (e.code === "KeyR" && !e.repeat) { resetGame(); toast("↺ Neustart!"); }
     });
@@ -3896,6 +4196,15 @@
     bindTouch("tJump", "Space"); bindTouch("tSprint", "ShiftLeft");
     $("tE").addEventListener("touchstart", function (e) { e.preventDefault(); if (started && !paused && !mapOpen && !dialogOpen) toggleCar(); }, { passive: false });
     $("tE").addEventListener("mousedown", function () { if (started && !paused && !mapOpen && !dialogOpen) toggleCar(); });
+    $("tHorn").addEventListener("touchstart", function (e) {
+      e.preventDefault(); initAudio();
+      if (started && inCar && !paused && !mapOpen && !dialogOpen) hornSound();
+      else if (started && !inCar) toast("📣 Die Hupe geht im Auto – tippe auf Auto!");
+    }, { passive: false });
+    $("tHorn").addEventListener("mousedown", function () {
+      initAudio();
+      if (started && inCar && !paused && !mapOpen && !dialogOpen) hornSound();
+    });
     $("tMap").addEventListener("touchstart", function (e) { e.preventDefault(); if (!dialogOpen) setMapOpen(!mapOpen); }, { passive: false });
     $("tMap").addEventListener("mousedown", function () { if (!dialogOpen) setMapOpen(!mapOpen); });
     $("tSettings").addEventListener("touchstart", function (e) { e.preventDefault(); if (!dialogOpen) setSettingsOpen(!settingsOpen); }, { passive: false });
@@ -3944,7 +4253,11 @@
   // Kleine Test-Schnittstelle (für automatisierte Checks, im Spiel unsichtbar)
   window.__neon = {
     driveCars: driveCars, npcCars: npcCars, peds: peds, story: story, STORY: STORY,
-    settings: settings, player: player, scene: scene, audio: audio,
+    settings: settings, player: player, scene: scene, audio: audio, version: GAME_VERSION,
+    keys: keys, toggleCar: toggleCar, updatePlayer: updatePlayer, updateCar: updateCar,
+    updateAudio: updateAudio, initAudio: initAudio, hornSound: hornSound,
+    playFootstep: playFootstep, surfaceAt: surfaceAt, brakeSound: brakeSound,
+    crashSound: crashSound, doorSound: doorSound, starterSound: starterSound,
     soundTest: soundTest, setSettingsOpen: setSettingsOpen, applySettings: applySettings,
     textureCount: TEXREG.length, textureClones: TEXCLONES,
     startMission: startMission, setupStoryStage: setupStoryStage,

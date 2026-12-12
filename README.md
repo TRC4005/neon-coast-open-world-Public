@@ -10,6 +10,29 @@ Küstenwelt bei Sonnenuntergang – mit kompletter Story, 14 Gebieten,
 > Games oder CD Projekt Red**. Alle Orte, Figuren, Autos und die Geschichte
 > sind erfunden.
 
+## Version 6 · Neue Grafik & Sounds ✨
+
+Auf dem Startbildschirm steht **„Version 6 · Neue Grafik & Sounds“** –
+daran erkennst du, dass du die neue Version hast (und keine alte aus dem
+Browser-Cache). Der große **⚙️ Einstellungen-Button oben rechts** ist auf
+dem Startbildschirm und im Spiel immer sichtbar und anklickbar.
+
+Neu in Version 6:
+
+- **Schritte** beim Laufen – schneller beim Sprinten und mit anderem
+  Klang auf Asphalt, Gras, Sand und Beton; dazu Sprung- und
+  Lande-Geräusche
+- **Auto-Sounds:** Tür auf/zu, Anlasser beim Einsteigen, deutlich
+  hörbarer Motor mit Gas und Tempo, **Hupe mit H** (oder 📣-Touch-Button),
+  Bremsquietschen bei starkem Bremsen, Crash-Geräusch und Wind bei Tempo
+- **Umgebung:** Wellen am Strand und auf den Inseln, leises
+  Stadt-Ambient und gelegentlich Vögel
+- **Bessere Standard-Grafik:** schärfere Texturen (Texturqualität Hoch
+  als Standard), höhere Auflösung und Sichtweite auf „Mittel“,
+  Schatten an, stärkerer Sonnenuntergang mit Glow und Vignette,
+  glänzende nasse Straßen, glänzenderer Autolack und hellere
+  Fenster/Neon-Schilder. Ruckelt es, stell die Qualität auf „Niedrig“.
+
 ## Mega-Update 🚀
 
 ### 📖 Story: „Das Festival der Lichter“
@@ -47,14 +70,15 @@ Mit **M** öffnest du das Menü mit drei Reitern oben:
 
 ### ⚙️ Einstellungen mit P, Esc oder ⚙️-Button
 
-Das Einstellungsmenü öffnest du mit **P** oder **Esc**, über den
-**⚙️-Button auf dem Startbildschirm**, den **⚙️ Einstellungen-Button
-im HUD** (oben links) oder den ⚙️-Touch-Button am Handy.
+Das Einstellungsmenü öffnest du mit **P** oder **Esc**, über den großen
+**⚙️ Einstellungen-Button oben rechts** (auf Startbildschirm und im Spiel
+immer sichtbar) oder den ⚙️-Touch-Button am Handy.
 
-- **🔊 Ton** – Master-, Musik-, Motor- und Effekt-Lautstärke,
-  **Musik an/aus**, Stumm und ein **„Sound testen“-Button**
-  (Melodie + Motor-Aufheulen). Menü-Klicks und Regler haben
-  Feedback-Töne, alle Lautstärken wirken sofort
+- **🔊 Ton** – Master-, Musik-, Motor/Wind- und Effekt-Lautstärke
+  (Effekte = Schritte, Hupe, Tür, Crash, Umgebung), **Musik an/aus**,
+  Stumm und ein **„Sound testen“-Button** (Melodie, Schritte, Hupe,
+  Tür und Motor). Menü-Klicks und Regler haben Feedback-Töne, alle
+  Lautstärken wirken sofort. Die Standard-Lautstärken sind klar hörbar
 - **🎮 Video / Grafik** – Qualitätsstufe **Niedrig / Mittel / Hoch /
   Ultra** (Auflösung, Schatten, Sichtweite), **Texturqualität**
   (Niedrig / Mittel / Hoch), **Glow-/Neon-Stärke-Regler**,
@@ -111,10 +135,11 @@ Highway-Ring und drei befahrbaren Dammstraßen über das Meer.
 ### 🔊 Sound und Grafik
 
 - **Musik, Motor und Effekte** werden komplett per WebAudio im Code
-  erzeugt – keine externen Dateien. Der Motor klingt je nach
-  Geschwindigkeit anders, Musik ist eine ruhige Synth-Schleife.
-  Mit dem **Sound-Test** im Einstellungsmenü hörst du sofort,
-  ob alles gut klingt
+  erzeugt – keine externen Dateien. Dazu gehören Schritte (Asphalt,
+  Gras, Sand, Beton), Sprung/Landung, Tür, Anlasser, Motor mit Gas
+  und Tempo, **Hupe (H)**, Bremsquietschen, Crash, Wind, Wellen,
+  Stadt-Ambient und Vögel. Mit dem **Sound-Test** im
+  Einstellungsmenü hörst du sofort, ob alles gut klingt
 - **Keine flachen Block-Texturen mehr:** Asphalt mit Körnung und
   Rissen, Gehwegplatten mit Fugen und Bordsteine, Gras mit Halmen,
   Sand mit Wellenlinien, Gebäudefassaden mit Fensterreihen und
@@ -171,10 +196,11 @@ Dann im Browser öffnen: <http://localhost:8000>
 | **Leertaste** | Springen / Dialog weiter |
 | **Enter / Klick** | Dialog weiter |
 | **E** | In das nächste Auto einsteigen / aussteigen |
+| **H** | Hupe (im Auto; am Handy 📣-Button) |
 | **M** | Menü: Karte / Missionen / Story |
 | **P** oder **Esc** | Einstellungen & Pause |
 | **R** | Neustart (Story und Geld bleiben gespeichert) |
-| **Handy/Tablet** | Touch-Buttons (inkl. Karte 🗺️ und Einstellungen ⚙️) |
+| **Handy/Tablet** | Touch-Buttons (inkl. Karte 🗺️, Hupe 📣 und Einstellungen ⚙️) |
 
 ## Spielziel
 
